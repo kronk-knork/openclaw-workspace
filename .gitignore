@@ -1,0 +1,6 @@
+# Skills are installed separately
+skills/*/node_modules/
+skills/*/.git
+.env
+*.log
+nohup.out

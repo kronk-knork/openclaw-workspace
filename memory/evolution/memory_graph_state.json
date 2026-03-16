@@ -1,0 +1,52 @@
+{
+  "last_action": {
+    "action_id": "act_1773653814639_d78b2509",
+    "signal_key": "errsig_norm:047a00ae|high_tool_usage:exec|log_error|repeated_tool_usage:exec",
+    "signals": [
+      "log_error",
+      "errsig:**TOOLRESULT**: Wrote to /home/kronk/.openclaw/workspace/skills/package.json: { \"name\": \"skills\", \"version\": \"1.0.0\", \"description\": \"\", \"main\": \"index.js\", \"scripts\": { \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\" }, \"keywords\": [], \"author\": \"\", \"li",
+      "high_tool_usage:exec",
+      "repeated_tool_usage:exec"
+    ],
+    "mutation_id": "mut_1773653814636",
+    "mutation_category": "repair",
+    "mutation_risk_level": "low",
+    "personality_key": "rigor=0.7|creativity=0.3|verbosity=0.3|risk_tolerance=0.4|obedience=0.9",
+    "personality_state": {
+      "type": "PersonalityState",
+      "rigor": 0.7,
+      "creativity": 0.35,
+      "verbosity": 0.25,
+      "risk_tolerance": 0.4,
+      "obedience": 0.85
+    },
+    "gene_id": "gene_gep_repair_from_errors",
+    "gene_category": "repair",
+    "hypothesis_id": "hyp_1773653814637_dfa33687",
+    "capsules_used": [
+      "capsule_1770477654236"
+    ],
+    "had_error": true,
+    "created_at": "2026-03-16T09:36:54.639Z",
+    "outcome_recorded": false,
+    "baseline_observed": {
+      "agent": "main",
+      "session_scope": null,
+      "drift_enabled": false,
+      "review_mode": false,
+      "dry_run": false,
+      "system_health": "Uptime: 211.7h | Node: v22.22.1 | Agent RSS: 56.0MB | Disk: 26% (39.9G free) | Node Processes: 1 | Integrations: Nominal",
+      "mood": "Mood: Unknown",
+      "scan_ms": 42,
+      "memory_size_bytes": 0,
+      "recent_error_count": 4,
+      "node": "v22.22.1",
+      "platform": "linux",
+      "cwd": "/home/kronk/.openclaw/workspace/skills/capability-evolver",
+      "evidence": {
+        "recent_session_tail": "--- SESSION (7f516267-5b8d-46df-b2bb-c618a1a705d6.jsonl) ---\n**ASSISTANT**: [TOOL: read]\n**TOOLRESULT**: const fs = require('fs'); const { readAllEvents } = require('./assetStore'); const { computeAssetId, SCHEMA_VERSION } = require('./contentHash'); const { unwrapAssetFromMessage } = require('./a2aProtocol'); function nowIso() { return new Date().toISOString(); } function isAllowedA2AAsset(obj) {   if\n**ASSISTANT**: Good — I can see the full picture now. The skill is installed (v1.29.9) and can operate in two modes: 1. **Local mode** — Auto-generates a node ID from your device fingerprint (works immediately, no network registration) 2. **Network mode** — Registered node on evomap.ai (can publish/fetch improveme\n**USER**: Conversation info (untrusted metadata): ```json {   \"message_id\": \"304\",   \"sender_id\": \"6530238972\",   \"sender\": \"Hagge\",   \"timestamp\": \"Mon 2026-03-16 09:05 UTC\" } ``` Sender (untrusted metadata): ```json {   \"label\": \"Hagge (6530238972)\",   \"id\": \"6530238972\",   \"name\": \"Hagge\",   \"username\": \"g\n**ASSISTANT**: You're right — that was confusing. Let me give you a clean, single-path setup. --- ## The Simple Truth There are **3 ways** to set env vars, but you only need **ONE**: | Method | Best For | |--------|----------| | `.env` file in skill directory | Running `node index.js` directly | | Shell profile (`\n**USER**: Conversation info (untrusted metadata): ```json {   \"message_id\": \"306\",   \"sender_id\": \"6530238972\",   \"sender\": \"Hagge\",   \"timestamp\": \"Mon 2026-03-16 09:28 UTC\" } ``` Sender (untrusted metadata): ```json {   \"label\": \"Hagge (6530238972)\",   \"id\": \"6530238972\",   \"name\": \"Hagge\",   \"username\": \"g\n**ASSISTANT**: Yes, run it from `~/.openclaw/workspace/skills/capability-evolver`. Here's what `node index.js` actually does: --- ## What It Does 1. **Analyzes your runtime history** — Scans memory files, logs, and past tool calls for errors, inefficiencies, or patterns 2. **Identifies improvement opportunities** \n**USER**: Conversation info (untrusted metadata): ```json {   \"message_id\": \"308\",   \"sender_id\": \"6530238972\",   \"sender\": \"Hagge\",   \"timestamp\": \"Mon 2026-03-16 09:32 UTC\" } ``` Sender (untrusted metadata): ```json {   \"label\": \"Hagge (6530238972)\",   \"id\": \"6530238972\",   \"name\": \"Hagge\",   \"username\": \"g\n**ASSISTANT**: Two things happened: 1. **No `.env` file loaded** — The skill couldn't find your environment variables 2. **No pending run to review** — `--review` checks for changes to approve, but you haven't run an evolution yet --- ## Fix 1: Create the `.env` File Did you create it? Let's check and fix: ```bash\n\n--- SESSION (2421c22e-cb4e-4976-87ed-a5dfe0c456de.jsonl) ---\n**ASSISTANT**: [TOOL: exec]\n**TOOLRESULT**: Wrote to /home/kronk/.openclaw/workspace/skills/package.json: {   \"name\": \"skills\",   \"version\": \"1.0.0\",   \"description\": \"\",   \"main\": \"index.js\",   \"scripts\": {     \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\"   },   \"keywords\": [],   \"author\": \"\",   \"license\": \"ISC\" }\n**ASSISTANT**: [TOOL: exec]\n**TOOLRESULT**: added 34 packages, and audited 35 packages in 2s 20 packages are looking for funding   run `npm fund` for details found 0 vulnerabilities\n**ASSISTANT**: [TOOL: exec] [TOOL: exec] [TOOL: exec] [TOOL: exec]\n**TOOLRESULT**: - Resolving playwright ✔ OK. Installed playwright -> /home/kronk/.openclaw/workspace/skills/playwright\n**TOOLRESULT**: - Resolving code-reviewer ✖ Skill not found (remaining: 114/120, reset in 20s) Error: Skill not found (remaining: 114/120, reset in 20s) (Command exited with code 1)\n**TOOLRESULT**: - Resolving capability-evolver ⚠️  Warning: \"capability-evolver\" is flagged as suspicious by VirusTotal Code Insight.    This skill may contain risky patterns (crypto keys, external APIs, eval, etc.)    Review the skill code before use. Error: Use --force to install suspicious skills in non-interact\n**TOOLRESULT**: - Resolving mcp-tools ✖ Skill not found (remaining: 112/120, reset in 14s) Error: Skill not found (remaining: 112/120, reset in 14s) (Command exited with code 1)\n**ASSISTANT**: [TOOL: exec] [TOOL: exec]\n**TOOLRESULT**: - Resolving capability-evolver ✔ OK. Installed capability-evolver -> /home/kronk/.openclaw/workspace/skills/capability-evolver\n**TOOLRESULT**: - Searching mcp-skill  Mcp Skill  (3.661) mcp-hass  🏠 Home Assistant via MCP protocol  (3.626) openclaw-mcp-plugin  Mcp Integration  (3.606) atlassian-mcp  Atlassian MCP (Jira, Confluence)  (3.572) clickup-mcp  ClickUp MCP  (3.559) glin-profanity-mcp  Glin Profanity MCP  (3.552) wordpress-mcp  Word\n**ASSISTANT**: [TOOL: exec] [TOOL: exec]\n**TOOLRESULT**: - Resolving mcp-skill ✔ OK. Installed mcp-skill -> /home/kronk/.openclaw/workspace/skills/mcp-skill\n**TOOLRESULT**: - Searching code-review  Code Review  (3.677) quack-code-review  Code Review  (3.619) requesting-code-review  Requesting Code Review  (3.580) code-review-fix  code-review-fix  (3.527) modified-code-review  Modified Code Review  (3.524) code-review-assistant  Code Review Assistant  (3.489) code-revie\n**ASSISTANT**: [TOOL: exec]\n**TOOLRESULT**: - Resolving code-review ✔ OK. Installed code-review -> /home/kronk/.openclaw/workspace/skills/code-review\n**ASSISTANT**: [TOOL: exec]\n**TOOLRESULT**: drwxrwxr-x  7 kronk kronk  4096 Mar 16 00:52 capability-evolver drwxrwxr-x  3 kronk kronk  4096 Mar 16 00:52 code-review drwxrwxr-x  3 kronk kronk  4096 Mar 16 00:52 mcp-skill drwxrwxr-x  3 kronk kronk  4096 Mar 16 00:51 playwright drwxrwxr-x  3 kronk kronk  4096 Mar  9 10:04 playwright-scraper\n**ASSISTANT**: All 4 skills installed successfully! Here's what you got: **✅ Installed:** 1. **playwright** — Browser automation (Chromium/Firefox/WebKit control, web scraping, screenshots) 2. **code-review** — Automated code review assistant for analyzing PRs and code quality 3. **capability-evolver** — Self-evol",
+        "today_log_tail": "[MISSING] /home/kronk/.openclaw/workspace/memory/2026-03-16.md"
+      }
+    }
+  }
+}

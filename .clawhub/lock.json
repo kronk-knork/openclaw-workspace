@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "skills": {
+    "gcalcli-calendar": {
+      "version": "3.0.0",
+      "installedAt": 1773025903771
+    },
+    "github": {
+      "version": "1.0.0",
+      "installedAt": 1773025926915
+    },
+    "playwright-scraper": {
+      "version": "1.0.0",
+      "installedAt": 1773050673050
+    },
+    "skill-vetter": {
+      "version": "1.0.0",
+      "installedAt": 1773050675284
+    },
+    "obsidian-direct": {
+      "version": "1.0.0",
+      "installedAt": 1773050678088
+    },
+    "agentmail": {
+      "version": "1.1.1",
+      "installedAt": 1773050680710
+    },
+    "summarize": {
+      "version": "1.0.0",
+      "installedAt": 1773065344375
+    },
+    "tavily-search": {
+      "version": "1.0.0",
+      "installedAt": 1773072470305
+    },
+    "web-search-pro": {
+      "version": "1.0.1",
+      "installedAt": 1773072582189
+    },
+    "playwright": {
+      "version": "1.0.3",
+      "installedAt": 1773622298039
+    },
+    "capability-evolver": {
+      "version": "1.29.9",
+      "installedAt": 1773622320928
+    },
+    "mcp-skill": {
+      "version": "1.0.0",
+      "installedAt": 1773622340170
+    },
+    "code-review": {
+      "version": "1.0.0",
+      "installedAt": 1773622350947
+    }
+  }
+}
