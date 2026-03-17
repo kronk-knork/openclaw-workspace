@@ -23,8 +23,8 @@
         "status": "success",
         "score": 0.85
       },
-      "success_streak": 1,
-      "success_reason": "Gene gene_gep_repair_from_errors (repair) matched signals [log_error, errsig:**TOOLRESULT**: Wrote to /home/kronk/.openclaw/workspace/skills/package.json: { \"name\": \"skills\", \"version\": \"1.0.0\", \"description\": \"\", \"main\": \"index.js\", \"scripts\": { \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\" }, \"keywords\": [], \"author\": \"\", \"li, high_tool_usage:exec, repeated_tool_usage:exec]. Scope: 0 file(s), 0 line(s) changed. Outcome score: 0.85. Strategy applied: Extract structured signals from logs and user instructions; Select an existing Gene by signals match (no improvisation); Estimate blast radius (files, lines) before editing.",
+      "success_streak": 2,
+      "success_reason": "Gene gene_gep_repair_from_errors (repair) matched signals [log_error, protocol_drift, recurring_error, recurring_errsig(3x):\"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/]. Scope: 0 file(s), 0 line(s) changed. Outcome score: 0.85. Strategy applied: Extract structured signals from logs and user instructions; Select an existing Gene by signals match (no improvisation); Estimate blast radius (files, lines) before editing.",
       "env_fingerprint": {
         "device_id": "f931c3f73cebd261baeaf579c0171e86",
         "node_version": "v22.22.1",
@@ -41,9 +41,9 @@
       "source_type": "generated",
       "reused_asset_id": null,
       "a2a": {
-        "eligible_to_broadcast": false
+        "eligible_to_broadcast": true
       },
-      "content": "Gene: gene_gep_repair_from_errors (repair)\n\nSignals: log_error, errsig:**TOOLRESULT**: Wrote to /home/kronk/.openclaw/workspace/skills/package.json: { \"name\": \"skills\", \"version\": \"1.0.0\", \"description\": \"\", \"main\": \"index.js\", \"scripts\": { \"test\": \"echo \\\"Error: no test specified\\\" && exit 1\" }, \"keywords\": [], \"author\": \"\", \"li, high_tool_usage:exec, repeated_tool_usage:exec\n\nStrategy:\n1. Extract structured signals from logs and user instructions\n2. Select an existing Gene by signals match (no improvisation)\n3. Estimate blast radius (files, lines) before editing\n4. Apply smallest reversible patch\n5. Validate using declared validation steps; rollback on failure\n6. Solidify knowledge: append EvolutionEvent, update Gene/Capsule store\n\nScope: 0 file(s), 0 line(s)\n\nOutcome score: 0.85",
+      "content": "Gene: gene_gep_repair_from_errors (repair)\n\nSignals: log_error, protocol_drift, recurring_error, recurring_errsig(3x):\"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/, user_feature_request:create it: [TOOL, high_tool_usage:exec, repeated_tool_usage:exec\n\nStrategy:\n1. Extract structured signals from logs and user instructions\n2. Select an existing Gene by signals match (no improvisation)\n3. Estimate blast radius (files, lines) before editing\n4. Apply smallest reversible patch\n5. Validate using declared validation steps; rollback on failure\n6. Solidify knowledge: append EvolutionEvent, update Gene/Capsule store\n\nScope: 0 file(s), 0 line(s)\n\nOutcome score: 0.85",
       "strategy": [
         "Extract structured signals from logs and user instructions",
         "Select an existing Gene by signals match (no improvisation)",
@@ -52,7 +52,7 @@
         "Validate using declared validation steps; rollback on failure",
         "Solidify knowledge: append EvolutionEvent, update Gene/Capsule store"
       ],
-      "asset_id": "sha256:6da366d7ffd344fcfd697ad539069028b950dec95a8fef215c5f8e787be0b6a2"
+      "asset_id": "sha256:49135c3719e94eeb503a18b33c7421b134633406a574787a304e3bce6775d533"
     },
     {
       "type": "Capsule",

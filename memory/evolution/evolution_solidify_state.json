@@ -1,8 +1,8 @@
 {
   "last_run": {
-    "run_id": "run_1773742750447",
-    "created_at": "2026-03-17T10:19:10.467Z",
-    "parent_event_id": "evt_1773654963953",
+    "run_id": "run_1773752432722",
+    "created_at": "2026-03-17T13:00:32.743Z",
+    "parent_event_id": "evt_1773743022943",
     "selected_gene_id": "gene_gep_repair_from_errors",
     "selected_capsule_id": "capsule_1770477654236",
     "selector": {
@@ -10,8 +10,8 @@
       "reason": [
         "signals match gene.signals_match",
         "capsule trigger matches signals",
-        "signals: log_error, protocol_drift, recurring_error, recurring_errsig(3x):\"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/, user_feature_request:create it: [TOOL, high_tool_usage:exec, repeated_tool_usage:exec",
-        "memory_graph: memory_prefer:gene_gep_repair_from_errors | memory_ban:gene_gep_repair_from_errors | gene_prior:0.250",
+        "signals: log_error, protocol_drift, recurring_error, recurring_errsig(3x):\"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/, user_feature_request:Add web development skills: frontend-dev, backend-dev, docker-deploy 21 files changed, 1018 insertions(+) create mode, high_tool_usage:exec, repeated_tool_usage:exec",
+        "memory_graph: memory_prefer:gene_gep_repair_from_errors | gene_prior:0.200",
         "drift_intensity: 0.577"
       ],
       "alternatives": [
@@ -24,20 +24,20 @@
       "protocol_drift",
       "recurring_error",
       "recurring_errsig(3x):\"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/",
-      "user_feature_request:create it: [TOOL",
+      "user_feature_request:Add web development skills: frontend-dev, backend-dev, docker-deploy 21 files changed, 1018 insertions(+) create mode",
       "high_tool_usage:exec",
       "repeated_tool_usage:exec"
     ],
     "mutation": {
       "type": "Mutation",
-      "id": "mut_1773742750440",
+      "id": "mut_1773752432710",
       "category": "repair",
       "trigger_signals": [
         "log_error",
         "protocol_drift",
         "recurring_error",
         "recurring_errsig(3x):\"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/",
-        "user_feature_request:create it: [TOOL",
+        "user_feature_request:Add web development skills: frontend-dev, backend-dev, docker-deploy 21 files changed, 1018 insertions(+) create mode",
         "high_tool_usage:exec",
         "repeated_tool_usage:exec"
       ],
@@ -45,7 +45,7 @@
       "expected_effect": "reduce runtime errors, increase stability, and lower failure rate",
       "risk_level": "low"
     },
-    "mutation_id": "mut_1773742750440",
+    "mutation_id": "mut_1773752432710",
     "personality_state": {
       "type": "PersonalityState",
       "rigor": 0.7,
@@ -64,7 +64,7 @@
     "reused_source_node": null,
     "reused_chain_id": null,
     "baseline_untracked": [],
-    "baseline_git_head": "9bc95e914239ecc01523f8f13dfa05ad54d80366",
+    "baseline_git_head": "8265f09173563c8f616ec17ea0dbecf8b8e38a16",
     "blast_radius_estimate": {
       "files": 20,
       "lines": 1600
@@ -78,9 +78,9 @@
     "hub_lessons": []
   },
   "last_solidify": {
-    "run_id": "run_1773653814641",
-    "at": "2026-03-16T09:56:03.953Z",
-    "event_id": "evt_1773654963953",
+    "run_id": "run_1773742750447",
+    "at": "2026-03-17T10:23:42.943Z",
+    "event_id": "evt_1773743022943",
     "capsule_id": "capsule_1770477654236",
     "outcome": {
       "status": "success",
