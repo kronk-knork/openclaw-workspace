@@ -27,3 +27,4 @@ Keep responses brief. Only escalate if:
 ## Heartbeat Log:
 mode:execute project:dashboard duration:45min
 mode:review project:dashboard duration:15min
+mode:plan project:dashboard duration:20min

@@ -1,0 +1,7 @@
+{
+  "lastAskedAt": "2026-03-17T10:19:09.658Z",
+  "recentQuestions": [
+    "Recurring error in evolution cycle that auto-repair cannot resolve: \"status\": \"error\", \"tool\": \"read\", \"error\": \"ENOENT: no such file or directory, access '/home/kronk/ -- What approaches or patches have worked for similar issues?",
+    "User requested a feature that may benefit from community solutions: **ASSISTANT**: ⚠️ Agent failed before reply: No API key found for provider \"ollama\". Auth store: /home/kronk/.openclaw/agents/main/agent/auth-profiles -- Are there existing implementations or best practices for this?"
+  ]
+}
