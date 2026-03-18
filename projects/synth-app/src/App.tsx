@@ -45,6 +45,7 @@ interface MoodParams {
   density: number      // 0-1: sparse to dense
   chaos: number       // 0-1: ordered to chaotic
   color: keyof typeof PALETTES
+  mode: 'drone' | 'melodic' | 'rhythmic'
 }
 
 interface Particle {
@@ -88,25 +89,21 @@ function App() {
     intensity: 0.5,
     density: 0.5,
     chaos: 0.3,
-    color: 'nebula'
+    color: 'nebula',
+    mode: 'drone'
   })
 
   const palette = PALETTES[mood.color]
 
   // Initialize audio
   const initAudio = useCallback(async () => {
-    if (audioContextRef.current) {
-      console.log('Audio already initialized, state:', audioContextRef.current.state)
-      return
-    }
+    if (audioContextRef.current) return
     
-    console.log('Creating audio context...')
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
     audioContextRef.current = ctx
-    console.log('Audio context created, state:', ctx.state)
     
     const masterGain = ctx.createGain()
-    masterGain.gain.value = 0.5 // Higher master volume
+    masterGain.gain.value = 0.5
     masterGainRef.current = masterGain
     
     const analyser = ctx.createAnalyser()
@@ -116,49 +113,126 @@ function App() {
     masterGain.connect(analyser)
     analyser.connect(ctx.destination)
     
-    console.log('Creating voices...')
     createVoices(ctx, masterGain, mood)
-    console.log('Voices created:', voicesRef.current.length)
   }, [mood])
 
-  // Create organic voices - SUPER SIMPLE TEST
-  const createVoices = (ctx: AudioContext, destination: GainNode, _mood: MoodParams) => {
+  // Create organic voices - full featured with modes
+  const createVoices = (ctx: AudioContext, destination: GainNode, mood: MoodParams) => {
     // Stop existing voices
     voicesRef.current.forEach(v => {
       try { 
         v.osc.stop()
+        if (v.lfo) v.lfo.stop()
       } catch (e) {}
     })
     voicesRef.current = []
     baseFreqsRef.current = []
     
-    console.log('Creating simple test tone...')
+    // Mode-specific configuration
+    let numVoices = Math.floor(3 + mood.density * 8)
+    let baseNotes: number[]
+    let ratios: number[]
+    let waveforms: OscillatorType[]
+    let filterFreq = 200 + mood.intensity * 3000
     
-    // Just ONE voice at 440Hz (concert A) - should be clearly audible
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
+    switch (mood.mode) {
+      case 'melodic':
+        // Pentatonic scale for melodic feel
+        baseNotes = [98, 110, 130.81, 146.83, 164.81, 196, 220, 261.63] // G2 to C4
+        ratios = [1, 1.125, 1.25, 1.5, 1.667, 2] // Pentatonic intervals
+        waveforms = ['sine', 'triangle']
+        filterFreq = 800 + mood.intensity * 4000 // Brighter
+        numVoices = Math.floor(2 + mood.density * 5) // Fewer, clearer voices
+        break
+        
+      case 'rhythmic':
+        // Lower, punchier for rhythm
+        baseNotes = [55, 65.41, 73.42, 82.41] // A1 to E2
+        ratios = [1, 1.5, 2, 2.5, 3, 3.5, 4] // Strong harmonics
+        waveforms = ['sawtooth', 'square']
+        filterFreq = 150 + mood.intensity * 2000 // Darker, focused
+        break
+        
+      case 'drone':
+      default:
+        // Original drone configuration
+        baseNotes = [55, 65.41, 73.42, 82.41, 98, 110, 130.81]
+        ratios = mood.chaos > 0.5 
+          ? [1, 1.25, 1.5, 1.75, 2, 2.33, 2.66, 3]
+          : [1, 1.5, 2, 2.5, 3, 4, 5, 6]
+        waveforms = ['sine', 'triangle', 'sawtooth']
+        break
+    }
     
-    osc.frequency.value = 440
-    osc.type = 'sine'
+    const baseFreq = baseNotes[Math.floor(mood.intensity * (baseNotes.length - 1))]
     
-    // MAXIMUM VOLUME
-    gain.gain.value = 1.0
+    // Create filter
+    const filter = ctx.createBiquadFilter()
+    filter.type = mood.mode === 'melodic' ? 'bandpass' : 'lowpass'
+    filter.frequency.value = filterFreq
+    filter.Q.value = 1 + mood.chaos * 5
+    filter.connect(destination)
     
-    osc.connect(gain)
-    gain.connect(destination)
-    
-    const now = ctx.currentTime
-    osc.start(now)
-    
-    voicesRef.current.push({ 
-      osc, 
-      gain, 
-      panner: ctx.createStereoPanner(), 
-      lfo: osc, 
-      lfoGain: gain 
-    })
-    
-    console.log('Test tone created at 440Hz, volume:', gain.gain.value)
+    for (let i = 0; i < numVoices; i++) {
+      const osc = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const panner = ctx.createStereoPanner()
+      const lfo = ctx.createOscillator()
+      const lfoGain = ctx.createGain()
+      
+      const ratio = ratios[i % ratios.length] * (1 + Math.random() * mood.chaos * 0.2)
+      const freq = baseFreq * ratio
+      baseFreqsRef.current.push(freq)
+      
+      osc.frequency.value = freq
+      osc.type = waveforms[i % waveforms.length]
+      
+      // Mode-specific LFO
+      if (mood.mode === 'melodic') {
+        // Slower, more musical vibrato
+        lfo.frequency.value = 3 + Math.random() * 2
+        lfoGain.gain.value = freq * 0.005
+      } else if (mood.mode === 'rhythmic') {
+        // Faster amplitude modulation for pulse
+        lfo.frequency.value = 0.5 + Math.random() * 2
+        lfoGain.gain.value = freq * 0.01
+      } else {
+        // Original drift
+        lfo.frequency.value = 0.02 + Math.random() * 0.3 * (1 + mood.chaos)
+        lfoGain.gain.value = freq * 0.02 * mood.intensity * (1 + mood.chaos)
+      }
+      
+      // Stereo spread
+      panner.pan.value = (Math.random() - 0.5) * 2 * mood.density
+      
+      // Envelope
+      const now = ctx.currentTime
+      const attack = mood.mode === 'melodic' ? 0.1 : 0.5 + (1 - mood.intensity) * 2
+      const sustain = 0.15 / numVoices * (0.5 + mood.intensity)
+      
+      gain.gain.setValueAtTime(0, now)
+      gain.gain.linearRampToValueAtTime(sustain, now + attack)
+      
+      // Amplitude LFO - rhythmic gets stronger pulse
+      const ampLfo = ctx.createOscillator()
+      const ampLfoGain = ctx.createGain()
+      ampLfo.frequency.value = mood.mode === 'rhythmic' ? 2 + Math.random() * 4 : 0.1 + Math.random() * 0.5
+      ampLfoGain.gain.value = mood.mode === 'rhythmic' ? 0.3 * mood.intensity : 0.1 * mood.intensity
+      ampLfo.connect(ampLfoGain)
+      ampLfoGain.connect(gain.gain)
+      ampLfo.start(now)
+      
+      lfo.connect(lfoGain)
+      lfoGain.connect(osc.frequency)
+      osc.connect(gain)
+      gain.connect(panner)
+      panner.connect(filter)
+      
+      osc.start(now)
+      lfo.start(now)
+      
+      voicesRef.current.push({ osc, gain, panner, lfo, lfoGain })
+    }
   }
 
   // Update voices on mood change
@@ -172,27 +246,13 @@ function App() {
 
   // Toggle play
   const togglePlay = useCallback(async () => {
-    console.log('Toggle play clicked, isPlaying:', isPlaying)
     if (!isPlaying) {
       await initAudio()
-      // Ensure audio context is running
       if (audioContextRef.current?.state === 'suspended') {
-        console.log('Resuming suspended audio context...')
         await audioContextRef.current.resume()
       }
-      console.log('Audio context state after resume:', audioContextRef.current?.state)
-      console.log('Number of voices:', voicesRef.current.length)
-      
-      // Test if audio is actually playing
-      if (voicesRef.current.length === 0) {
-        console.error('No voices created!')
-      } else {
-        console.log('First voice frequency:', voicesRef.current[0]?.osc?.frequency?.value)
-      }
-      
       setIsPlaying(true)
     } else {
-      console.log('Suspending audio...')
       await audioContextRef.current?.suspend()
       setIsPlaying(false)
     }
@@ -224,9 +284,8 @@ function App() {
         isDown: mouseRef.current.isDown
       }
       
-      // Drag modulation - disabled for simple test
+      // Drag modulation
       if (mouseRef.current.isDown && audioContextRef.current && isPlaying) {
-        // Just visual feedback for now
         const centerX = canvas.width / 2
         const centerY = canvas.height / 2
         const dx = (mouseRef.current.x - centerX) / (canvas.width / 2)
@@ -234,6 +293,14 @@ function App() {
         const distance = Math.min(Math.sqrt(dx * dx + dy * dy), 1)
         
         setDragModulation({ x: dx, y: dy, intensity: distance })
+        
+        // Modulate voices in real-time
+        voicesRef.current.forEach((v, i) => {
+          const baseFreq = baseFreqsRef.current[i] || 110
+          v.panner.pan.value = dx * mood.density
+          const pitchMult = 1 + dy * mood.chaos
+          v.osc.frequency.setTargetAtTime(baseFreq * pitchMult, audioContextRef.current!.currentTime, 0.1)
+        })
       }
     }
     
@@ -552,27 +619,27 @@ function App() {
         className="absolute inset-0 w-full h-full"
       />
       
-      {/* Center play button - pulsing orb */}
-      <button
-        onClick={togglePlay}
-        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group z-10"
-      >
-        <div className={`
-          w-24 h-24 rounded-full transition-all duration-500
-          flex items-center justify-center
-          ${isPlaying ? 'scale-90' : 'scale-100 group-hover:scale-110'}
-        `}
-        style={{
-          background: `radial-gradient(circle, ${palette.primary}40 0%, transparent 70%)`,
-          boxShadow: `0 0 60px ${palette.glow}40, inset 0 0 40px ${palette.primary}20`
-        }}
+      {/* Center play button - only visible when paused */}
+      {!isPlaying && (
+        <button
+          onClick={togglePlay}
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group z-10"
         >
-          <span className="text-4xl text-white/90 drop-shadow-lg">
-            {isPlaying ? '⏸' : '▶'}
-          </span>
-        </div>
-        {/* Pulse ring - calmer */}
-        {!isPlaying && (
+          <div className="
+            w-24 h-24 rounded-full transition-all duration-500
+            flex items-center justify-center
+            scale-100 group-hover:scale-110
+          "
+          style={{
+            background: `radial-gradient(circle, ${palette.primary}40 0%, transparent 70%)`,
+            boxShadow: `0 0 60px ${palette.glow}40, inset 0 0 40px ${palette.primary}20`
+          }}
+          >
+            <span className="text-4xl text-white/90 drop-shadow-lg">
+              ▶
+            </span>
+          </div>
+          {/* Pulse ring */}
           <div 
             className="absolute inset-0 rounded-full animate-pulse-slow opacity-20"
             style={{ 
@@ -580,8 +647,8 @@ function App() {
               animationDuration: '3s'
             }}
           />
-        )}
-      </button>
+        </button>
+      )}
       
       {/* Right edge controls - minimal, expands on hover */}
       <div 
@@ -634,9 +701,28 @@ function App() {
               ))}
             </div>
             
+            {/* Mode selector */}
+            <div className="flex gap-1 bg-white/5 rounded-lg p-1">
+              {(['drone', 'melodic', 'rhythmic'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => setMood({ ...mood, mode })}
+                  className={`
+                    flex-1 px-3 py-1.5 rounded text-xs font-medium transition-all
+                    ${mood.mode === mode 
+                      ? 'bg-white/20 text-white' 
+                      : 'text-white/40 hover:text-white/70'
+                    }
+                  `}
+                >
+                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                </button>
+              ))}
+            </div>
+            
             {/* Three sliders */}
-            <div className="space-y-4">
-              <div className="space-y-1">
+            <div className="space-y-5">
+              <div className="space-y-2">
                 <label className="text-white/40 text-xs uppercase tracking-wider">Intensity</label>
                 <input
                   type="range"
@@ -645,16 +731,11 @@ function App() {
                   step="0.01"
                   value={mood.intensity}
                   onChange={(e) => setMood({ ...mood, intensity: parseFloat(e.target.value) })}
-                  className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer"
-                  style={{ 
-                    background: `linear-gradient(to right, ${palette.primary}40, ${palette.primary})`,
-                    backgroundSize: `${mood.intensity * 100}% 100%`,
-                    backgroundRepeat: 'no-repeat'
-                  }}
+                  className="w-full"
                 />
               </div>
               
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <label className="text-white/40 text-xs uppercase tracking-wider">Density</label>
                 <input
                   type="range"
@@ -663,16 +744,11 @@ function App() {
                   step="0.01"
                   value={mood.density}
                   onChange={(e) => setMood({ ...mood, density: parseFloat(e.target.value) })}
-                  className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer"
-                  style={{ 
-                    background: `linear-gradient(to right, ${palette.secondary}40, ${palette.secondary})`,
-                    backgroundSize: `${mood.density * 100}% 100%`,
-                    backgroundRepeat: 'no-repeat'
-                  }}
+                  className="w-full"
                 />
               </div>
               
-              <div className="space-y-1">
+              <div className="space-y-2">
                 <label className="text-white/40 text-xs uppercase tracking-wider">Chaos</label>
                 <input
                   type="range"
@@ -681,12 +757,7 @@ function App() {
                   step="0.01"
                   value={mood.chaos}
                   onChange={(e) => setMood({ ...mood, chaos: parseFloat(e.target.value) })}
-                  className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer"
-                  style={{ 
-                    background: `linear-gradient(to right, ${palette.tertiary}40, ${palette.tertiary})`,
-                    backgroundSize: `${mood.chaos * 100}% 100%`,
-                    backgroundRepeat: 'no-repeat'
-                  }}
+                  className="w-full"
                 />
               </div>
             </div>
