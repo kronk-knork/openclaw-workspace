@@ -153,9 +153,9 @@ function App() {
       
       osc.frequency.value = freq
       
-      // Varied waveforms
-      const waveforms: OscillatorType[] = ['sine', 'triangle', 'sawtooth', 'square']
-      osc.type = waveforms[Math.floor(mood.intensity * waveforms.length)]
+      // Varied waveforms - simpler for compatibility
+      const waveforms: OscillatorType[] = ['sine', 'triangle', 'sawtooth']
+      osc.type = waveforms[i % waveforms.length]
       
       // LFO for pitch drift - speed varies with chaos
       lfo.frequency.value = 0.02 + Math.random() * 0.3 * (1 + mood.chaos)
@@ -165,10 +165,10 @@ function App() {
       const panSpread = mood.density * 2
       panner.pan.value = (Math.random() - 0.5) * panSpread
       
-      // Dynamic envelope based on intensity
+      // Dynamic envelope based on intensity - louder
       const now = ctx.currentTime
       const attack = 0.5 + (1 - mood.intensity) * 2
-      const sustain = 0.03 / numVoices * (0.5 + mood.intensity)
+      const sustain = 0.15 / numVoices * (0.5 + mood.intensity)
       
       gain.gain.setValueAtTime(0, now)
       gain.gain.linearRampToValueAtTime(sustain, now + attack)
@@ -208,7 +208,10 @@ function App() {
   const togglePlay = useCallback(async () => {
     if (!isPlaying) {
       await initAudio()
-      await audioContextRef.current?.resume()
+      // Ensure audio context is running
+      if (audioContextRef.current?.state === 'suspended') {
+        await audioContextRef.current.resume()
+      }
       setIsPlaying(true)
     } else {
       await audioContextRef.current?.suspend()
@@ -569,8 +572,6 @@ function App() {
     <div 
       className="relative w-screen h-screen overflow-hidden"
       style={{ background: palette.bg }}
-      onMouseMove={() => setShowControls(true)}
-      onMouseLeave={() => setShowControls(false)}
     >
       {/* Full-screen canvas */}
       <canvas
@@ -581,7 +582,7 @@ function App() {
       {/* Center play button - pulsing orb */}
       <button
         onClick={togglePlay}
-        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group"
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group z-10"
       >
         <div className={`
           w-24 h-24 rounded-full transition-all duration-500
@@ -613,12 +614,16 @@ function App() {
       <div 
         className={`
           absolute right-0 top-1/2 transform -translate-y-1/2
-          transition-all duration-500 ease-out
+          transition-all duration-500 ease-out z-20
           ${showControls ? 'translate-x-0' : 'translate-x-[calc(100%-40px)]'}
         `}
-        onMouseEnter={() => setShowControls(true)}
-        onMouseLeave={() => setShowControls(false)}
       >
+        {/* Hover trigger area - only this triggers the expand */}
+        <div 
+          className="absolute left-0 top-0 bottom-0 w-10 cursor-pointer"
+          onMouseEnter={() => setShowControls(true)}
+          onMouseLeave={() => setShowControls(false)}
+        />
         <div 
           className="flex items-center gap-4 pr-4 py-6 rounded-l-2xl border-l border-y border-white/10"
           style={{ 
@@ -626,6 +631,8 @@ function App() {
             backdropFilter: 'blur(20px)',
             boxShadow: `-10px 0 40px ${palette.glow}10`
           }}
+          onMouseEnter={() => setShowControls(true)}
+          onMouseLeave={() => setShowControls(false)}
         >
           {/* Expand indicator */}
           <div className="w-8 flex flex-col items-center justify-center gap-1">
