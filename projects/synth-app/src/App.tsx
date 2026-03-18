@@ -45,7 +45,11 @@ interface MoodParams {
   density: number      // 0-1: sparse to dense
   chaos: number       // 0-1: ordered to chaotic
   color: keyof typeof PALETTES
-  mode: 'drone' | 'melodic' | 'rhythmic'
+  layers: {
+    drone: boolean
+    melodic: boolean
+    rhythmic: boolean
+  }
 }
 
 interface Particle {
@@ -90,7 +94,11 @@ function App() {
     density: 0.5,
     chaos: 0.3,
     color: 'nebula',
-    mode: 'drone'
+    layers: {
+      drone: true,
+      melodic: false,
+      rhythmic: false
+    }
   })
 
   const palette = PALETTES[mood.color]
@@ -116,7 +124,7 @@ function App() {
     createVoices(ctx, masterGain, mood)
   }, [mood])
 
-  // Create organic voices - full featured with modes
+  // Create organic voices - stacked layers
   const createVoices = (ctx: AudioContext, destination: GainNode, mood: MoodParams) => {
     // Stop existing voices
     voicesRef.current.forEach(v => {
@@ -128,111 +136,114 @@ function App() {
     voicesRef.current = []
     baseFreqsRef.current = []
     
-    // Mode-specific configuration
-    let numVoices = Math.floor(3 + mood.density * 8)
-    let baseNotes: number[]
-    let ratios: number[]
-    let waveforms: OscillatorType[]
-    let filterFreq = 200 + mood.intensity * 3000
-    
-    switch (mood.mode) {
-      case 'melodic':
-        // Pentatonic scale for melodic feel
-        baseNotes = [98, 110, 130.81, 146.83, 164.81, 196, 220, 261.63] // G2 to C4
-        ratios = [1, 1.125, 1.25, 1.5, 1.667, 2] // Pentatonic intervals
-        waveforms = ['sine', 'triangle']
-        filterFreq = 800 + mood.intensity * 4000 // Brighter
-        numVoices = Math.floor(2 + mood.density * 5) // Fewer, clearer voices
-        break
-        
-      case 'rhythmic':
-        // Lower, punchier for rhythm
-        baseNotes = [55, 65.41, 73.42, 82.41] // A1 to E2
-        ratios = [1, 1.5, 2, 2.5, 3, 3.5, 4] // Strong harmonics
-        waveforms = ['sawtooth', 'square']
-        filterFreq = 150 + mood.intensity * 2000 // Darker, focused
-        break
-        
-      case 'drone':
-      default:
-        // Original drone configuration
-        baseNotes = [55, 65.41, 73.42, 82.41, 98, 110, 130.81]
-        ratios = mood.chaos > 0.5 
+    // Layer configurations
+    const layerConfigs = {
+      drone: {
+        enabled: mood.layers.drone,
+        baseNotes: [55, 65.41, 73.42, 82.41, 98, 110, 130.81],
+        ratios: mood.chaos > 0.5 
           ? [1, 1.25, 1.5, 1.75, 2, 2.33, 2.66, 3]
-          : [1, 1.5, 2, 2.5, 3, 4, 5, 6]
-        waveforms = ['sine', 'triangle', 'sawtooth']
-        break
-    }
-    
-    const baseFreq = baseNotes[Math.floor(mood.intensity * (baseNotes.length - 1))]
-    
-    // Create filter
-    const filter = ctx.createBiquadFilter()
-    filter.type = mood.mode === 'melodic' ? 'bandpass' : 'lowpass'
-    filter.frequency.value = filterFreq
-    filter.Q.value = 1 + mood.chaos * 5
-    filter.connect(destination)
-    
-    for (let i = 0; i < numVoices; i++) {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const panner = ctx.createStereoPanner()
-      const lfo = ctx.createOscillator()
-      const lfoGain = ctx.createGain()
-      
-      const ratio = ratios[i % ratios.length] * (1 + Math.random() * mood.chaos * 0.2)
-      const freq = baseFreq * ratio
-      baseFreqsRef.current.push(freq)
-      
-      osc.frequency.value = freq
-      osc.type = waveforms[i % waveforms.length]
-      
-      // Mode-specific LFO
-      if (mood.mode === 'melodic') {
-        // Slower, more musical vibrato
-        lfo.frequency.value = 3 + Math.random() * 2
-        lfoGain.gain.value = freq * 0.005
-      } else if (mood.mode === 'rhythmic') {
-        // Faster amplitude modulation for pulse
-        lfo.frequency.value = 0.5 + Math.random() * 2
-        lfoGain.gain.value = freq * 0.01
-      } else {
-        // Original drift
-        lfo.frequency.value = 0.02 + Math.random() * 0.3 * (1 + mood.chaos)
-        lfoGain.gain.value = freq * 0.02 * mood.intensity * (1 + mood.chaos)
+          : [1, 1.5, 2, 2.5, 3, 4, 5, 6],
+        waveforms: ['sine', 'triangle', 'sawtooth'] as OscillatorType[],
+        filterType: 'lowpass' as BiquadFilterType,
+        filterFreq: 200 + mood.intensity * 3000,
+        numVoices: Math.floor(2 + mood.density * 4),
+        lfoSpeed: 0.02,
+        lfoDepth: 0.02,
+        ampLfoSpeed: 0.1,
+        ampLfoDepth: 0.1
+      },
+      melodic: {
+        enabled: mood.layers.melodic,
+        baseNotes: [98, 110, 130.81, 146.83, 164.81, 196, 220, 261.63],
+        ratios: [1, 1.125, 1.25, 1.5, 1.667, 2],
+        waveforms: ['sine', 'triangle'] as OscillatorType[],
+        filterType: 'bandpass' as BiquadFilterType,
+        filterFreq: 800 + mood.intensity * 4000,
+        numVoices: Math.floor(2 + mood.density * 3),
+        lfoSpeed: 3,
+        lfoDepth: 0.005,
+        ampLfoSpeed: 0.5,
+        ampLfoDepth: 0.05
+      },
+      rhythmic: {
+        enabled: mood.layers.rhythmic,
+        baseNotes: [55, 65.41, 73.42, 82.41],
+        ratios: [1, 1.5, 2, 2.5, 3, 3.5, 4],
+        waveforms: ['sawtooth', 'square'] as OscillatorType[],
+        filterType: 'lowpass' as BiquadFilterType,
+        filterFreq: 150 + mood.intensity * 2000,
+        numVoices: Math.floor(2 + mood.density * 4),
+        lfoSpeed: 0.5,
+        lfoDepth: 0.01,
+        ampLfoSpeed: 2,
+        ampLfoDepth: 0.3
       }
-      
-      // Stereo spread
-      panner.pan.value = (Math.random() - 0.5) * 2 * mood.density
-      
-      // Envelope
-      const now = ctx.currentTime
-      const attack = mood.mode === 'melodic' ? 0.1 : 0.5 + (1 - mood.intensity) * 2
-      const sustain = 0.15 / numVoices * (0.5 + mood.intensity)
-      
-      gain.gain.setValueAtTime(0, now)
-      gain.gain.linearRampToValueAtTime(sustain, now + attack)
-      
-      // Amplitude LFO - rhythmic gets stronger pulse
-      const ampLfo = ctx.createOscillator()
-      const ampLfoGain = ctx.createGain()
-      ampLfo.frequency.value = mood.mode === 'rhythmic' ? 2 + Math.random() * 4 : 0.1 + Math.random() * 0.5
-      ampLfoGain.gain.value = mood.mode === 'rhythmic' ? 0.3 * mood.intensity : 0.1 * mood.intensity
-      ampLfo.connect(ampLfoGain)
-      ampLfoGain.connect(gain.gain)
-      ampLfo.start(now)
-      
-      lfo.connect(lfoGain)
-      lfoGain.connect(osc.frequency)
-      osc.connect(gain)
-      gain.connect(panner)
-      panner.connect(filter)
-      
-      osc.start(now)
-      lfo.start(now)
-      
-      voicesRef.current.push({ osc, gain, panner, lfo, lfoGain })
     }
+    
+    // Create voices for each enabled layer
+    Object.entries(layerConfigs).forEach(([layerName, config]) => {
+      if (!config.enabled) return
+      
+      const baseFreq = config.baseNotes[Math.floor(mood.intensity * (config.baseNotes.length - 1))]
+      
+      // Create filter for this layer
+      const filter = ctx.createBiquadFilter()
+      filter.type = config.filterType
+      filter.frequency.value = config.filterFreq
+      filter.Q.value = 1 + mood.chaos * 5
+      filter.connect(destination)
+      
+      for (let i = 0; i < config.numVoices; i++) {
+        const osc = ctx.createOscillator()
+        const gain = ctx.createGain()
+        const panner = ctx.createStereoPanner()
+        const lfo = ctx.createOscillator()
+        const lfoGain = ctx.createGain()
+        
+        const ratio = config.ratios[i % config.ratios.length] * (1 + Math.random() * mood.chaos * 0.2)
+        const freq = baseFreq * ratio
+        baseFreqsRef.current.push(freq)
+        
+        osc.frequency.value = freq
+        osc.type = config.waveforms[i % config.waveforms.length]
+        
+        // Layer-specific LFO
+        lfo.frequency.value = config.lfoSpeed + Math.random() * config.lfoSpeed
+        lfoGain.gain.value = freq * config.lfoDepth * mood.intensity
+        
+        // Stereo spread
+        panner.pan.value = (Math.random() - 0.5) * 2 * mood.density
+        
+        // Envelope
+        const now = ctx.currentTime
+        const attack = layerName === 'melodic' ? 0.1 : 0.5 + (1 - mood.intensity) * 2
+        const sustain = 0.1 / config.numVoices * (0.5 + mood.intensity)
+        
+        gain.gain.setValueAtTime(0, now)
+        gain.gain.linearRampToValueAtTime(sustain, now + attack)
+        
+        // Amplitude LFO
+        const ampLfo = ctx.createOscillator()
+        const ampLfoGain = ctx.createGain()
+        ampLfo.frequency.value = config.ampLfoSpeed + Math.random() * config.ampLfoSpeed
+        ampLfoGain.gain.value = config.ampLfoDepth * mood.intensity
+        ampLfo.connect(ampLfoGain)
+        ampLfoGain.connect(gain.gain)
+        ampLfo.start(now)
+        
+        lfo.connect(lfoGain)
+        lfoGain.connect(osc.frequency)
+        osc.connect(gain)
+        gain.connect(panner)
+        panner.connect(filter)
+        
+        osc.start(now)
+        lfo.start(now)
+        
+        voicesRef.current.push({ osc, gain, panner, lfo, lfoGain })
+      }
+    })
   }
 
   // Update voices on mood change
@@ -701,23 +712,30 @@ function App() {
               ))}
             </div>
             
-            {/* Mode selector */}
-            <div className="flex gap-1 bg-white/5 rounded-lg p-1">
-              {(['drone', 'melodic', 'rhythmic'] as const).map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => setMood({ ...mood, mode })}
-                  className={`
-                    flex-1 px-3 py-1.5 rounded text-xs font-medium transition-all
-                    ${mood.mode === mode 
-                      ? 'bg-white/20 text-white' 
-                      : 'text-white/40 hover:text-white/70'
-                    }
-                  `}
-                >
-                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                </button>
-              ))}
+            {/* Layer toggles */}
+            <div className="space-y-2">
+              <label className="text-white/40 text-xs uppercase tracking-wider">Layers</label>
+              <div className="space-y-1">
+                {(['drone', 'melodic', 'rhythmic'] as const).map((layer) => (
+                  <button
+                    key={layer}
+                    onClick={() => setMood({ 
+                      ...mood, 
+                      layers: { ...mood.layers, [layer]: !mood.layers[layer] }
+                    })}
+                    className={`
+                      w-full px-3 py-2 rounded-lg text-xs font-medium transition-all flex items-center justify-between
+                      ${mood.layers[layer] 
+                        ? 'bg-white/20 text-white' 
+                        : 'bg-white/5 text-white/40 hover:text-white/70'
+                      }
+                    `}
+                  >
+                    <span>{layer.charAt(0).toUpperCase() + layer.slice(1)}</span>
+                    <span className={`w-2 h-2 rounded-full ${mood.layers[layer] ? 'bg-green-400' : 'bg-white/20'}`} />
+                  </button>
+                ))}
+              </div>
             </div>
             
             {/* Three sliders */}
@@ -778,7 +796,10 @@ function App() {
           SONYA
         </h1>
         <p className="text-xs text-white/30 mt-1 tracking-widest">
-          SPACE TO {isPlaying ? 'PAUSE' : 'PLAY'}
+          {isPlaying 
+            ? `PLAYING: ${Object.entries(mood.layers).filter(([_, v]) => v).map(([k]) => k).join(' + ').toUpperCase() || 'NONE'}`
+            : 'CLICK TO PLAY'
+          }
         </p>
       </div>
       
