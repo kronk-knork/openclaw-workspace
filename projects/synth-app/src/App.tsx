@@ -397,6 +397,8 @@ function App() {
           v.osc1.stop(); 
           if (v.osc2) v.osc2.stop();
           if (v.lfo) v.lfo.stop();
+          if (v.volumeLfo) v.volumeLfo.stop();
+          if (v.panLfo) v.panLfo.stop();
           v.gain.disconnect(); 
           v.panner.disconnect();
         } catch (e) {}
@@ -453,7 +455,7 @@ function App() {
 
   // Visualizer - Spectrum or Waveform
   useEffect(() => {
-    if (!analyserRef.current || !canvasRef.current) return
+    if (!analyserRef.current || !canvasRef.current || !isInitialized) return
     
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
@@ -463,8 +465,11 @@ function App() {
     let animationId: number
     
     // Set canvas size
-    canvas.width = canvas.clientWidth || 800
-    canvas.height = canvas.clientHeight || 200
+    const resizeCanvas = () => {
+      canvas.width = canvas.clientWidth || 800
+      canvas.height = canvas.clientHeight || 200
+    }
+    resizeCanvas()
     
     const draw = () => {
       animationId = requestAnimationFrame(draw)
@@ -552,7 +557,7 @@ function App() {
     return () => {
       if (animationId) cancelAnimationFrame(animationId)
     }
-  }, [params.visualizerMode])
+  }, [params.visualizerMode, isInitialized])
 
   // Update audio params in real-time
   useEffect(() => {
@@ -580,6 +585,24 @@ function App() {
       regenerateChord()
     }
   }, [params.rootNote, isPlaying, regenerateChord])
+
+  // Regenerate when scale changes
+  const prevScaleRef = useRef(params.scale)
+  useEffect(() => {
+    if (prevScaleRef.current !== params.scale && isPlaying) {
+      prevScaleRef.current = params.scale
+      regenerateChord()
+    }
+  }, [params.scale, isPlaying, regenerateChord])
+
+  // Regenerate when oscillator type changes
+  const prevOscTypeRef = useRef(params.oscType)
+  useEffect(() => {
+    if (prevOscTypeRef.current !== params.oscType && isPlaying) {
+      prevOscTypeRef.current = params.oscType
+      regenerateChord()
+    }
+  }, [params.oscType, isPlaying, regenerateChord])
 
   // Keyboard shortcut
   useEffect(() => {
