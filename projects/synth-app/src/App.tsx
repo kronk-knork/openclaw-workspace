@@ -73,9 +73,10 @@ function App() {
   const analyserRef = useRef<AnalyserNode | null>(null)
   const masterGainRef = useRef<GainNode | null>(null)
   const voicesRef = useRef<Voice[]>([])
+  const baseFreqsRef = useRef<number[]>([])
   const particlesRef = useRef<Particle[]>([])
   const timeRef = useRef(0)
-  const mouseRef = useRef({ x: 0, y: 0 })
+  const mouseRef = useRef({ x: 0, y: 0, isDown: false })
   
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
@@ -119,6 +120,7 @@ function App() {
       try { v.osc.stop(); v.lfo.stop() } catch (e) {}
     })
     voicesRef.current = []
+    baseFreqsRef.current = []
     
     const numVoices = Math.floor(2 + mood.density * 12)
     const baseFreq = 55 * Math.pow(2, Math.floor(mood.intensity * 4))
@@ -132,6 +134,9 @@ function App() {
       
       const ratio = [1, 1.5, 2, 2.5, 3, 4][i % 6] * (1 + Math.random() * mood.chaos * 0.1)
       const freq = baseFreq * ratio
+      
+      // Store base frequency for modulation
+      baseFreqsRef.current.push(freq)
       
       osc.frequency.value = freq
       osc.type = i % 3 === 0 ? 'sine' : i % 3 === 1 ? 'triangle' : 'sawtooth'
@@ -198,41 +203,57 @@ function App() {
     
     // Track mouse
     const handleMouseMove = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY }
+      const rect = canvas.getBoundingClientRect()
+      mouseRef.current = { 
+        x: e.clientX - rect.left, 
+        y: e.clientY - rect.top,
+        isDown: mouseRef.current.isDown
+      }
       
-      // Drag modulation
-      if (isDragging && audioContextRef.current) {
+      // Drag modulation - only when dragging
+      if (mouseRef.current.isDown && audioContextRef.current && isPlaying) {
         const centerX = canvas.width / 2
         const centerY = canvas.height / 2
-        const dx = (e.clientX - centerX) / (canvas.width / 2)
-        const dy = (e.clientY - centerY) / (canvas.height / 2)
-        const distance = Math.sqrt(dx * dx + dy * dy)
+        const dx = (mouseRef.current.x - centerX) / (canvas.width / 2)
+        const dy = (mouseRef.current.y - centerY) / (canvas.height / 2)
+        const distance = Math.min(Math.sqrt(dx * dx + dy * dy), 1)
         
-        setDragModulation({
-          x: dx,
-          y: dy,
-          intensity: Math.min(distance, 1)
-        })
+        setDragModulation({ x: dx, y: dy, intensity: distance })
         
-        // Modulate voices in real-time
-        voicesRef.current.forEach((v) => {
-          // X position = stereo panning
+        // Modulate voices in real-time - set absolute values, don't multiply
+        voicesRef.current.forEach((v, i) => {
+          const baseFreq = baseFreqsRef.current[i] || 110
+          // X = stereo pan (-1 to 1)
           v.panner.pan.value = dx * mood.density
-          // Y position = filter cutoff or pitch
-          const pitchMod = 1 + dy * 0.5 * mood.chaos
-          v.osc.frequency.value *= pitchMod
+          // Y = pitch shift (0.5x to 2x)
+          const pitchMult = 1 + dy * mood.chaos
+          v.osc.frequency.setTargetAtTime(baseFreq * pitchMult, audioContextRef.current!.currentTime, 0.1)
         })
       }
     }
     
-    const handleMouseDown = () => setIsDragging(true)
-    const handleMouseUp = () => {
-      setIsDragging(false)
-      setDragModulation({ x: 0, y: 0, intensity: 0 })
+    const handleMouseDown = () => {
+      mouseRef.current.isDown = true
+      setIsDragging(true)
     }
     
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mousedown', handleMouseDown)
+    const handleMouseUp = () => {
+      mouseRef.current.isDown = false
+      setIsDragging(false)
+      setDragModulation({ x: 0, y: 0, intensity: 0 })
+      
+      // Reset voices to base frequencies
+      if (audioContextRef.current && isPlaying) {
+        voicesRef.current.forEach((v, i) => {
+          const baseFreq = baseFreqsRef.current[i] || 110
+          v.panner.pan.setTargetAtTime(0, audioContextRef.current!.currentTime, 0.5)
+          v.osc.frequency.setTargetAtTime(baseFreq, audioContextRef.current!.currentTime, 0.5)
+        })
+      }
+    }
+    
+    canvas.addEventListener('mousemove', handleMouseMove)
+    canvas.addEventListener('mousedown', handleMouseDown)
     window.addEventListener('mouseup', handleMouseUp)
     
     const draw = () => {
@@ -449,8 +470,8 @@ function App() {
     return () => {
       cancelAnimationFrame(animationId)
       window.removeEventListener('resize', resize)
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mousedown', handleMouseDown)
+      canvas.removeEventListener('mousemove', handleMouseMove)
+      canvas.removeEventListener('mousedown', handleMouseDown)
       window.removeEventListener('mouseup', handleMouseUp)
     }
   }, [mood, isPlaying, palette, isDragging])
