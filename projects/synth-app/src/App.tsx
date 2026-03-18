@@ -307,14 +307,27 @@ function App() {
         }
       }
       
-      // Audio-reactive center orb
+      // Audio-reactive center orb with layers
       const orbSize = 50 + avgVolume * 150 * mood.intensity
+      
+      // Outer glow
+      const outerGradient = ctx.createRadialGradient(
+        width / 2, height / 2, 0,
+        width / 2, height / 2, orbSize * 2
+      )
+      outerGradient.addColorStop(0, palette.primary + '10')
+      outerGradient.addColorStop(0.5, palette.secondary + '08')
+      outerGradient.addColorStop(1, 'transparent')
+      ctx.fillStyle = outerGradient
+      ctx.fillRect(0, 0, width, height)
+      
+      // Main orb
       const orbGradient = ctx.createRadialGradient(
         width / 2, height / 2, 0,
         width / 2, height / 2, orbSize
       )
-      orbGradient.addColorStop(0, palette.primary + '80')
-      orbGradient.addColorStop(0.5, palette.secondary + '40')
+      orbGradient.addColorStop(0, palette.primary + '60')
+      orbGradient.addColorStop(0.4, palette.secondary + '40')
       orbGradient.addColorStop(1, 'transparent')
       
       ctx.beginPath()
@@ -322,17 +335,52 @@ function App() {
       ctx.fillStyle = orbGradient
       ctx.fill()
       
-      // Wave rings
+      // Core
+      ctx.beginPath()
+      ctx.arc(width / 2, height / 2, orbSize * 0.3, 0, Math.PI * 2)
+      ctx.fillStyle = palette.primary + '80'
+      ctx.shadowBlur = 50
+      ctx.shadowColor = palette.glow
+      ctx.fill()
+      ctx.shadowBlur = 0
+      
+      // Expanding wave rings
       if (isPlaying) {
-        for (let i = 0; i < 3; i++) {
-          const ringTime = (time * 2 + i * 2) % 5
-          const ringSize = ringTime * 100
-          const ringAlpha = (1 - ringTime / 5) * 0.3 * avgVolume
+        const numRings = 5
+        for (let i = 0; i < numRings; i++) {
+          const ringTime = (time * 1.5 + i * (1 / numRings)) % 2
+          const ringSize = ringTime * 200 * (1 + avgVolume)
+          const ringAlpha = (1 - ringTime / 2) * 0.4 * avgVolume
           
           ctx.beginPath()
           ctx.arc(width / 2, height / 2, ringSize, 0, Math.PI * 2)
           ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360}, 70%, 50%, ${ringAlpha})`
-          ctx.lineWidth = 2
+          ctx.lineWidth = 3
+          ctx.stroke()
+        }
+      }
+      
+      // Frequency bars around the orb
+      if (audioData && isPlaying) {
+        const numBars = 32
+        const barRadius = orbSize + 30
+        
+        for (let i = 0; i < numBars; i++) {
+          const angle = (i / numBars) * Math.PI * 2
+          const audioIndex = Math.floor((i / numBars) * audioData.length)
+          const barHeight = (audioData[audioIndex] / 255) * 80 * mood.intensity
+          
+          const x1 = width / 2 + Math.cos(angle) * barRadius
+          const y1 = height / 2 + Math.sin(angle) * barRadius
+          const x2 = width / 2 + Math.cos(angle) * (barRadius + barHeight)
+          const y2 = height / 2 + Math.sin(angle) * (barRadius + barHeight)
+          
+          ctx.beginPath()
+          ctx.moveTo(x1, y1)
+          ctx.lineTo(x2, y2)
+          ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5}, 70%, 60%, ${0.3 + avgVolume * 0.5})`
+          ctx.lineWidth = 4
+          ctx.lineCap = 'round'
           ctx.stroke()
         }
       }
