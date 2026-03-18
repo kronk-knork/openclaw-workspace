@@ -80,7 +80,6 @@ function App() {
   
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
-  const [activeControl, setActiveControl] = useState<string | null>(null)
   const [isDragging, setIsDragging] = useState(false)
   const [dragModulation, setDragModulation] = useState({ x: 0, y: 0, intensity: 0 })
   
@@ -500,81 +499,6 @@ function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [togglePlay])
 
-  // Radial control component
-  const RadialControl = ({ 
-    value, 
-    onChange, 
-    label, 
-    color 
-  }: { 
-    value: number
-    onChange: (v: number) => void
-    label: string
-    color: string
-  }) => {
-    const size = 80
-    const stroke = 8
-    const radius = (size - stroke) / 2
-    const circumference = radius * 2 * Math.PI
-    const offset = circumference - value * circumference
-    
-    return (
-      <div 
-        className="flex flex-col items-center gap-2 cursor-pointer"
-        onMouseEnter={() => setActiveControl(label)}
-        onMouseLeave={() => setActiveControl(null)}
-      >
-        <div className="relative" style={{ width: size, height: size }}>
-          <svg width={size} height={size} className="transform -rotate-90">
-            {/* Background track */}
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              fill="none"
-              stroke="rgba(255,255,255,0.1)"
-              strokeWidth={stroke}
-            />
-            {/* Value arc */}
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={radius}
-              fill="none"
-              stroke={color}
-              strokeWidth={stroke}
-              strokeLinecap="round"
-              strokeDasharray={circumference}
-              strokeDashoffset={offset}
-              className="transition-all duration-300"
-            />
-          </svg>
-          {/* Center value */}
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-white/80 text-sm font-mono">
-              {Math.round(value * 100)}
-            </span>
-          </div>
-          {/* Invisible input for interaction */}
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={value}
-            onChange={(e) => onChange(parseFloat(e.target.value))}
-            className="absolute inset-0 opacity-0 cursor-pointer"
-          />
-        </div>
-        <span className={`text-xs uppercase tracking-wider transition-all ${
-          activeControl === label ? 'text-white' : 'text-white/40'
-        }`}>
-          {label}
-        </span>
-      </div>
-    )
-  }
-
   return (
     <div 
       className="relative w-screen h-screen overflow-hidden"
@@ -619,61 +543,107 @@ function App() {
         )}
       </button>
       
-      {/* Floating controls - radial dials */}
+      {/* Right edge controls - minimal, expands on hover */}
       <div 
         className={`
-          absolute bottom-12 left-1/2 transform -translate-x-1/2
-          transition-all duration-500
-          ${showControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}
+          absolute right-0 top-1/2 transform -translate-y-1/2
+          transition-all duration-500 ease-out
+          ${showControls ? 'translate-x-0' : 'translate-x-[calc(100%-40px)]'}
         `}
+        onMouseEnter={() => setShowControls(true)}
+        onMouseLeave={() => setShowControls(false)}
       >
         <div 
-          className="rounded-3xl p-8 border border-white/10"
+          className="flex items-center gap-4 pr-4 py-6 rounded-l-2xl border-l border-y border-white/10"
           style={{ 
-            background: 'rgba(0,0,0,0.6)',
+            background: 'rgba(0,0,0,0.7)',
             backdropFilter: 'blur(20px)',
-            boxShadow: `0 0 40px ${palette.glow}20`
+            boxShadow: `-10px 0 40px ${palette.glow}10`
           }}
         >
-          {/* Color palette selector */}
-          <div className="flex justify-center gap-3 mb-8">
-            {Object.entries(PALETTES).map(([name, colors]) => (
-              <button
-                key={name}
-                onClick={() => setMood({ ...mood, color: name as keyof typeof PALETTES })}
-                className={`
-                  w-12 h-12 rounded-full transition-all duration-300
-                  ${mood.color === name ? 'scale-110 ring-2 ring-white' : 'opacity-50 hover:opacity-100'}
-                `}
-                style={{ 
-                  background: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})`,
-                  boxShadow: mood.color === name ? `0 0 20px ${colors.glow}` : 'none'
-                }}
-                title={name}
-              />
-            ))}
+          {/* Expand indicator */}
+          <div className="w-8 flex flex-col items-center justify-center gap-1">
+            <div className="w-1 h-8 rounded-full bg-white/20" />
+            <div className="w-1 h-8 rounded-full bg-white/20" />
           </div>
           
-          {/* Three radial controls */}
-          <div className="flex gap-8">
-            <RadialControl
-              value={mood.intensity}
-              onChange={(v) => setMood({ ...mood, intensity: v })}
-              label="Intensity"
-              color={palette.primary}
-            />
-            <RadialControl
-              value={mood.density}
-              onChange={(v) => setMood({ ...mood, density: v })}
-              label="Density"
-              color={palette.secondary}
-            />
-            <RadialControl
-              value={mood.chaos}
-              onChange={(v) => setMood({ ...mood, chaos: v })}
-              label="Chaos"
-              color={palette.tertiary}
-            />
+          {/* Controls panel */}
+          <div className="w-48 space-y-6">
+            {/* Color palette - horizontal */}
+            <div className="flex gap-2">
+              {Object.entries(PALETTES).map(([name, colors]) => (
+                <button
+                  key={name}
+                  onClick={() => setMood({ ...mood, color: name as keyof typeof PALETTES })}
+                  className={`
+                    w-8 h-8 rounded-full transition-all duration-300
+                    ${mood.color === name ? 'scale-110 ring-2 ring-white' : 'opacity-50 hover:opacity-100'}
+                  `}
+                  style={{ 
+                    background: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})`,
+                    boxShadow: mood.color === name ? `0 0 15px ${colors.glow}` : 'none'
+                  }}
+                  title={name}
+                />
+              ))}
+            </div>
+            
+            {/* Three sliders */}
+            <div className="space-y-4">
+              <div className="space-y-1">
+                <label className="text-white/40 text-xs uppercase tracking-wider">Intensity</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={mood.intensity}
+                  onChange={(e) => setMood({ ...mood, intensity: parseFloat(e.target.value) })}
+                  className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer"
+                  style={{ 
+                    background: `linear-gradient(to right, ${palette.primary}40, ${palette.primary})`,
+                    backgroundSize: `${mood.intensity * 100}% 100%`,
+                    backgroundRepeat: 'no-repeat'
+                  }}
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <label className="text-white/40 text-xs uppercase tracking-wider">Density</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={mood.density}
+                  onChange={(e) => setMood({ ...mood, density: parseFloat(e.target.value) })}
+                  className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer"
+                  style={{ 
+                    background: `linear-gradient(to right, ${palette.secondary}40, ${palette.secondary})`,
+                    backgroundSize: `${mood.density * 100}% 100%`,
+                    backgroundRepeat: 'no-repeat'
+                  }}
+                />
+              </div>
+              
+              <div className="space-y-1">
+                <label className="text-white/40 text-xs uppercase tracking-wider">Chaos</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={mood.chaos}
+                  onChange={(e) => setMood({ ...mood, chaos: parseFloat(e.target.value) })}
+                  className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer"
+                  style={{ 
+                    background: `linear-gradient(to right, ${palette.tertiary}40, ${palette.tertiary})`,
+                    backgroundSize: `${mood.chaos * 100}% 100%`,
+                    backgroundRepeat: 'no-repeat'
+                  }}
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
