@@ -22,7 +22,7 @@ function MemoryView() {
   }, [])
 
   const loadFile = (name) => {
-    fetch(`/api/memory/file/${encodeURIComponent(name)}`)
+    fetch(`/api/memory/file/${encodeURIComponent(name).replace(/%2F/g, '/')}`)
       .then(r => r.json())
       .then(data => {
         setSelectedFile(data)

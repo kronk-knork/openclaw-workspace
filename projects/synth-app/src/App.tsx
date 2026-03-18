@@ -1,9 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import './App.css'
 
-// Harmonic ratios for pleasing intervals
-const HARMONIC_RATIOS = [1, 1.125, 1.25, 1.333, 1.5, 1.667, 1.875, 2, 2.25, 2.5, 2.667, 3, 3.5, 4, 4.5, 5]
-
 // Base frequencies for C4 octave (Middle C = 261.63Hz)
 const ROOT_NOTES: { [key: string]: number } = {
   'C': 261.63, 'C#': 277.18, 'D': 293.66, 'D#': 311.13,
@@ -45,15 +42,20 @@ interface DroneParams {
   complexity: number
   morphSpeed: number
   spread: number
-  density: number
   filterCutoff: number
   resonance: number
   masterVolume: number
-  detune: number // cents
-  subOctave: boolean // add -1 octave layer
+  detune: number
+  subOctave: boolean
   oscType: OscillatorType
   reverbAmount: number
   visualizerMode: 'waveform' | 'spectrum'
+  // New parameters
+  octaveShift: number // -2 to +2 octaves
+  lfoRate: number // 0.1 to 2.0 - speed multiplier for LFOs
+  driftAmount: number // 0 to 0.5 - how much voices drift
+  filterType: BiquadFilterType
+  attackTime: number // 0.1 to 3.0 seconds
 }
 
 function App() {
@@ -78,7 +80,6 @@ function App() {
     complexity: 5,
     morphSpeed: 0.02,
     spread: 0.8,
-    density: 0.7,
     filterCutoff: 3000,
     resonance: 1,
     masterVolume: 0.5,
@@ -86,7 +87,12 @@ function App() {
     subOctave: false,
     oscType: 'sine',
     reverbAmount: 0.3,
-    visualizerMode: 'spectrum',
+    visualizerMode: 'waveform',
+    octaveShift: 0,
+    lfoRate: 1,
+    driftAmount: 0.1,
+    filterType: 'lowpass',
+    attackTime: 1.5,
   })
   
   const [isMorphing, setIsMorphing] = useState(true)
@@ -126,7 +132,7 @@ function App() {
     masterGain.gain.value = params.masterVolume
     
     const filter = ctx.createBiquadFilter()
-    filter.type = 'lowpass'
+    filter.type = params.filterType
     filter.frequency.value = params.filterCutoff
     filter.Q.value = params.resonance
     
@@ -193,15 +199,15 @@ function App() {
     // Volume LFO for breathing/pulsing effect
     const volumeLfo = ctx.createOscillator()
     volumeLfo.type = Math.random() > 0.5 ? 'sine' : 'triangle'
-    volumeLfo.frequency.value = 0.05 + Math.random() * 0.15 // Very slow: 0.05-0.2 Hz (5-20 second cycles)
+    volumeLfo.frequency.value = (0.05 + Math.random() * 0.15) * params.lfoRate
     
     const volumeLfoGain = ctx.createGain()
-    volumeLfoGain.gain.value = 0.03 + Math.random() * 0.04 // Subtle volume modulation
+    volumeLfoGain.gain.value = 0.03 + Math.random() * 0.04
     
     // Pan LFO for stereo movement
     const panLfo = ctx.createOscillator()
     panLfo.type = 'sine'
-    panLfo.frequency.value = 0.02 + Math.random() * 0.08 // Very slow panning: 0.02-0.1 Hz
+    panLfo.frequency.value = (0.02 + Math.random() * 0.08) * params.lfoRate
     
     // Main gain
     const gain = ctx.createGain()
@@ -264,7 +270,7 @@ function App() {
 
   // Generate chord from root note using selected scale
   const generateChord = useCallback(() => {
-    const rootFreq = ROOT_NOTES[params.rootNote]
+    const rootFreq = ROOT_NOTES[params.rootNote] * Math.pow(2, params.octaveShift)
     const voices: Voice[] = []
     
     // Get ratios from selected scale
@@ -326,12 +332,14 @@ function App() {
       await ctx.resume()
     }
     
-    // Clear existing voices
+    // Clear existing voices - FULL cleanup
     voicesRef.current.forEach(v => {
       try { 
         v.osc1.stop()
         if (v.osc2) v.osc2.stop()
         if (v.lfo) v.lfo.stop()
+        if (v.volumeLfo) v.volumeLfo.stop()
+        if (v.panLfo) v.panLfo.stop()
         v.gain.disconnect()
         v.panner.disconnect()
       } catch (e) {}
@@ -349,32 +357,39 @@ function App() {
     console.log(`Started drone with ${voices.length} voices`)
   }, [initAudio, generateChord])
 
-  // Stop drone
+  // Stop drone (pause - keep voices alive)
   const stopDrone = useCallback(() => {
-    voicesRef.current.forEach(v => {
-      // Smooth fade out
-      const now = audioContextRef.current?.currentTime || 0
-      v.gain.gain.setTargetAtTime(0, now, 0.5)
-      setTimeout(() => {
-        try { 
-          v.osc1.stop()
-          if (v.osc2) v.osc2.stop()
-          if (v.lfo) v.lfo.stop()
-          if (v.volumeLfo) v.volumeLfo.stop()
-          if (v.panLfo) v.panLfo.stop()
-          v.gain.disconnect()
-          v.panner.disconnect()
-        } catch (e) {}
-      }, 1000)
-    })
-    
+    const ctx = audioContextRef.current
+    if (ctx && ctx.state === 'running') {
+      ctx.suspend()
+    }
     setIsPlaying(false)
     setAutoEvolve(false)
-    setTimeout(() => {
-      voicesRef.current = []
-      setActiveVoices(0)
-    }, 1100)
   }, [])
+
+  // Resume drone
+  const resumeDrone = useCallback(async () => {
+    const ctx = audioContextRef.current
+    if (!ctx) {
+      await initAudio()
+      await startDrone()
+      return
+    }
+    
+    if (ctx.state === 'suspended') {
+      await ctx.resume()
+    }
+    
+    // If no voices exist, create them
+    if (voicesRef.current.length === 0) {
+      const { voices } = generateChord()
+      voicesRef.current = voices
+      setActiveVoices(voices.length)
+    }
+    
+    setIsPlaying(true)
+    setIsMorphing(true)
+  }, [initAudio, startDrone, generateChord])
 
   // Regenerate chord
   const regenerateChord = useCallback(() => {
@@ -388,11 +403,13 @@ function App() {
     
     // Fade out old
     const now = audioContextRef.current.currentTime
+    const cleanupTimeouts: NodeJS.Timeout[] = []
+    
     oldVoices.forEach(v => {
       try {
         v.gain.gain.setTargetAtTime(0, now, 1)
       } catch (e) {}
-      setTimeout(() => {
+      const timeout = setTimeout(() => {
         try { 
           v.osc1.stop(); 
           if (v.osc2) v.osc2.stop();
@@ -403,18 +420,24 @@ function App() {
           v.panner.disconnect();
         } catch (e) {}
       }, 1500)
+      cleanupTimeouts.push(timeout)
     })
     
     // Fade in new
     newVoices.forEach(v => {
       try {
         v.gain.gain.setValueAtTime(0, now)
-        v.gain.gain.setTargetAtTime(0.05, now, 1.5)
+        v.gain.gain.setTargetAtTime(0.05, now, params.attackTime)
       } catch (e) {}
     })
     
     voicesRef.current = newVoices
     setActiveVoices(newVoices.length)
+    
+    // Cleanup timeouts after they fire
+    setTimeout(() => {
+      cleanupTimeouts.forEach(t => clearTimeout(t))
+    }, 2000)
   }, [isPlaying, generateChord])
 
   // Morph frequencies
@@ -426,7 +449,7 @@ function App() {
     voicesRef.current.forEach(voice => {
       // Randomly drift frequency
       if (Math.random() < 0.02) {
-        const driftAmount = voice.baseFreq * (Math.random() - 0.5) * 0.1
+        const driftAmount = voice.baseFreq * (Math.random() - 0.5) * params.driftAmount
         voice.targetFreq = voice.baseFreq + driftAmount
       }
       
@@ -441,7 +464,7 @@ function App() {
     })
     
     animationRef.current = requestAnimationFrame(morph)
-  }, [isPlaying, isMorphing, params.morphSpeed])
+  }, [isPlaying, isMorphing, params.morphSpeed, params.driftAmount])
 
   // Start morphing
   useEffect(() => {
@@ -455,7 +478,7 @@ function App() {
 
   // Visualizer - Spectrum or Waveform
   useEffect(() => {
-    if (!analyserRef.current || !canvasRef.current || !isInitialized) return
+    if (!canvasRef.current) return
     
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d')
@@ -463,20 +486,51 @@ function App() {
     
     const analyser = analyserRef.current
     let animationId: number
+    let time = 0
     
     // Set canvas size
     const resizeCanvas = () => {
-      canvas.width = canvas.clientWidth || 800
-      canvas.height = canvas.clientHeight || 200
+      const parent = canvas.parentElement
+      if (parent) {
+        canvas.width = parent.clientWidth
+        canvas.height = parent.clientHeight || 200
+      } else {
+        canvas.width = canvas.clientWidth || 800
+        canvas.height = canvas.clientHeight || 200
+      }
     }
     resizeCanvas()
     
+    // Handle window resize
+    const handleResize = () => resizeCanvas()
+    window.addEventListener('resize', handleResize)
+    
     const draw = () => {
       animationId = requestAnimationFrame(draw)
+      time += 0.01
       
       // Clear with fade
       ctx.fillStyle = 'rgba(15, 23, 42, 0.3)'
       ctx.fillRect(0, 0, canvas.width, canvas.height)
+      
+      // If no audio or not initialized, show idle animation
+      if (!analyser || !isInitialized) {
+        // Idle animation - gentle sine waves
+        ctx.lineWidth = 2
+        ctx.strokeStyle = 'rgba(139, 92, 246, 0.3)'
+        ctx.beginPath()
+        
+        for (let x = 0; x < canvas.width; x += 2) {
+          const y = (canvas.height / 2) + Math.sin(x * 0.01 + time) * 20 * Math.sin(time * 0.5)
+          if (x === 0) {
+            ctx.moveTo(x, y)
+          } else {
+            ctx.lineTo(x, y)
+          }
+        }
+        ctx.stroke()
+        return
+      }
       
       if (params.visualizerMode === 'spectrum') {
         // Spectrum analyzer mode
@@ -556,6 +610,7 @@ function App() {
     
     return () => {
       if (animationId) cancelAnimationFrame(animationId)
+      window.removeEventListener('resize', handleResize)
     }
   }, [params.visualizerMode, isInitialized])
 
@@ -571,6 +626,7 @@ function App() {
     if (filterNodeRef.current) {
       filterNodeRef.current.frequency.setTargetAtTime(params.filterCutoff, now, 0.1)
       filterNodeRef.current.Q.setTargetAtTime(params.resonance, now, 0.1)
+      filterNodeRef.current.type = params.filterType
     }
     if (reverbGainRef.current) {
       reverbGainRef.current.gain.setTargetAtTime(params.reverbAmount, now, 0.1)
@@ -580,41 +636,90 @@ function App() {
   // Regenerate when root note changes
   const prevRootNoteRef = useRef(params.rootNote)
   useEffect(() => {
-    if (prevRootNoteRef.current !== params.rootNote && isPlaying) {
+    if (prevRootNoteRef.current !== params.rootNote && isPlaying && audioContextRef.current?.state === 'running') {
       prevRootNoteRef.current = params.rootNote
-      regenerateChord()
+      setTimeout(() => regenerateChord(), 50)
     }
   }, [params.rootNote, isPlaying, regenerateChord])
 
   // Regenerate when scale changes
   const prevScaleRef = useRef(params.scale)
   useEffect(() => {
-    if (prevScaleRef.current !== params.scale && isPlaying) {
+    if (prevScaleRef.current !== params.scale && isPlaying && audioContextRef.current?.state === 'running') {
       prevScaleRef.current = params.scale
-      regenerateChord()
+      setTimeout(() => regenerateChord(), 50)
     }
   }, [params.scale, isPlaying, regenerateChord])
 
   // Regenerate when oscillator type changes
   const prevOscTypeRef = useRef(params.oscType)
   useEffect(() => {
-    if (prevOscTypeRef.current !== params.oscType && isPlaying) {
+    if (prevOscTypeRef.current !== params.oscType && isPlaying && audioContextRef.current?.state === 'running') {
       prevOscTypeRef.current = params.oscType
-      regenerateChord()
+      setTimeout(() => regenerateChord(), 50)
     }
   }, [params.oscType, isPlaying, regenerateChord])
+
+  // Regenerate when octave shift changes
+  const prevOctaveShiftRef = useRef(params.octaveShift)
+  useEffect(() => {
+    if (prevOctaveShiftRef.current !== params.octaveShift && isPlaying && audioContextRef.current?.state === 'running') {
+      prevOctaveShiftRef.current = params.octaveShift
+      setTimeout(() => regenerateChord(), 50)
+    }
+  }, [params.octaveShift, isPlaying, regenerateChord])
 
   // Keyboard shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space' && e.target === document.body) {
         e.preventDefault()
-        isPlaying ? stopDrone() : startDrone()
+        isPlaying ? stopDrone() : resumeDrone()
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isPlaying, startDrone, stopDrone])
+  }, [isPlaying, stopDrone, resumeDrone])
+
+  // Export canvas to image
+  const exportCanvas = useCallback(() => {
+    if (!canvasRef.current) return
+    
+    const canvas = canvasRef.current
+    const link = document.createElement('a')
+    link.download = `sonya-visualizer-${Date.now()}.png`
+    link.href = canvas.toDataURL('image/png')
+    link.click()
+  }, [])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // Stop all voices
+      voicesRef.current.forEach(v => {
+        try { 
+          v.osc1.stop()
+          if (v.osc2) v.osc2.stop()
+          if (v.lfo) v.lfo.stop()
+          if (v.volumeLfo) v.volumeLfo.stop()
+          if (v.panLfo) v.panLfo.stop()
+          v.gain.disconnect()
+          v.panner.disconnect()
+        } catch (e) {}
+      })
+      voicesRef.current = []
+      
+      // Close audio context
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+        audioContextRef.current.close()
+      }
+      
+      // Cancel animation
+      if (animationRef.current) {
+        cancelAnimationFrame(animationRef.current)
+      }
+    }
+  }, [])
 
   // Auto-evolve: periodically regenerate chord
   useEffect(() => {
@@ -632,37 +737,40 @@ function App() {
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2 tracking-tight">Drone Generator</h1>
+          <h1 className="text-4xl font-bold text-white mb-2 tracking-tight">Sonya</h1>
           <p className="text-slate-400">Evolving ambient textures · Press SPACE to {isPlaying ? 'stop' : 'start'}</p>
           <div className="mt-4 flex justify-center gap-3">
             {!isInitialized ? (
               <button
-                onClick={() => initAudio()}
-                className="px-8 py-4 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-semibold rounded-xl hover:from-violet-400 hover:to-fuchsia-400 transition-all shadow-lg shadow-violet-500/25"
+                onClick={async () => {
+                  await initAudio()
+                  await startDrone()
+                }}
+                className="px-8 py-4 bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white font-semibold rounded-xl hover:from-violet-400 hover:to-fuchsia-400 transition-all shadow-lg shadow-violet-500/25 flex items-center gap-2"
               >
-                Initialize Audio
+                <span className="text-2xl">▶</span> Start Generator
               </button>
             ) : (
               <>
                 <button
-                  onClick={isPlaying ? stopDrone : startDrone}
+                  onClick={isPlaying ? stopDrone : resumeDrone}
                   className={`
-                    px-10 py-4 rounded-xl font-semibold text-lg transition-all transform hover:scale-105
+                    px-10 py-4 rounded-xl font-semibold text-lg transition-all transform hover:scale-105 flex items-center gap-2
                     ${isPlaying 
-                      ? 'bg-red-500 hover:bg-red-400 text-white shadow-lg shadow-red-500/25' 
+                      ? 'bg-amber-500 hover:bg-amber-400 text-white shadow-lg shadow-amber-500/25' 
                       : 'bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-400 hover:to-fuchsia-400 text-white shadow-lg shadow-violet-500/25'
                     }
                   `}
                 >
-                  {isPlaying ? '⏹ Stop Drone' : '▶ Start Drone'}
+                  <span className="text-2xl">{isPlaying ? '⏸' : '▶'}</span> {isPlaying ? 'Pause' : 'Resume'}
                 </button>
                 
                 {isPlaying && (
                   <button
                     onClick={regenerateChord}
-                    className="px-6 py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-xl transition-colors"
+                    className="px-6 py-4 bg-slate-700 hover:bg-slate-600 text-white rounded-xl transition-colors flex items-center gap-2"
                   >
-                    🔄 New Chord
+                    <span className="text-xl">🔀</span> New Chord
                   </button>
                 )}
               </>
@@ -670,17 +778,22 @@ function App() {
           </div>
         </div>
 
-        {/* Visualizer */}
-        {isInitialized && (
-          <div className="mb-8 bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50">
-            <canvas 
-              ref={canvasRef} 
-              width={800} 
-              height={200}
-              className="w-full"
-            />
-          </div>
-        )}
+        {/* Visualizer - always visible */}
+        <div className="mb-8 bg-slate-800/50 rounded-2xl overflow-hidden border border-slate-700/50 relative">
+          <canvas 
+            ref={canvasRef} 
+            width={800} 
+            height={200}
+            className="w-full"
+          />
+          <button
+            onClick={exportCanvas}
+            className="absolute top-2 right-2 px-3 py-1 bg-slate-700/80 hover:bg-slate-600/80 text-xs text-slate-300 rounded transition-colors"
+            title="Export visualizer as PNG"
+          >
+            💾 Export
+          </button>
+        </div>
 
         {/* Status */}
         {isPlaying && (
@@ -849,6 +962,89 @@ function App() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
+                  <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">
+                    Octave Shift: {params.octaveShift > 0 ? '+' : ''}{params.octaveShift}
+                  </label>
+                  <input
+                    type="range"
+                    min="-2"
+                    max="2"
+                    step="1"
+                    value={params.octaveShift}
+                    onChange={(e) => setParams({ ...params, octaveShift: parseInt(e.target.value) })}
+                    className="w-full accent-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">
+                    LFO Rate: {params.lfoRate.toFixed(1)}x
+                  </label>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="3"
+                    step="0.1"
+                    value={params.lfoRate}
+                    onChange={(e) => setParams({ ...params, lfoRate: parseFloat(e.target.value) })}
+                    className="w-full accent-rose-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Filter Type</label>
+                  <div className="grid grid-cols-3 gap-1">
+                    {(['lowpass', 'highpass', 'bandpass'] as BiquadFilterType[]).map(type => (
+                      <button
+                        key={type}
+                        onClick={() => setParams({ ...params, filterType: type })}
+                        className={`
+                          py-1 px-2 rounded text-xs font-medium transition-all
+                          ${params.filterType === type
+                            ? 'bg-orange-500 text-white'
+                            : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+                          }
+                        `}
+                      >
+                        {type === 'lowpass' ? 'LP' : type === 'highpass' ? 'HP' : 'BP'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Attack: {params.attackTime}s</label>
+                  <input
+                    type="range"
+                    min="0.1"
+                    max="3"
+                    step="0.1"
+                    value={params.attackTime}
+                    onChange={(e) => setParams({ ...params, attackTime: parseFloat(e.target.value) })}
+                    className="w-full"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">
+                  Drift: {(params.driftAmount * 100).toFixed(0)}%
+                </label>
+                <input
+                  type="range"
+                  min="0"
+                  max="0.5"
+                  step="0.01"
+                  value={params.driftAmount}
+                  onChange={(e) => setParams({ ...params, driftAmount: parseFloat(e.target.value) })}
+                  className="w-full accent-teal-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
                   <label className="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-2">Filter Cutoff</label>
                   <input
                     type="range"
@@ -895,7 +1091,7 @@ function App() {
                     onChange={(e) => setParams({ ...params, visualizerMode: e.target.checked ? 'spectrum' : 'waveform' })}
                     className="w-4 h-4 accent-fuchsia-500"
                   />
-                  <span className="text-sm text-slate-300">Spectrum View</span>
+                  <span className="text-sm text-slate-300">Bar View</span>
                 </label>
               </div>
             </div>

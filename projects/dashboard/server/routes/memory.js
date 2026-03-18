@@ -6,29 +6,37 @@ const router = express.Router()
 const MEMORY_DIR = path.join(process.env.HOME, '.openclaw/workspace/memory')
 const MAIN_MEMORY = path.join(process.env.HOME, '.openclaw/workspace/MEMORY.md')
 
-// List memory files
+// List memory files recursively
 router.get('/files', (req, res) => {
   try {
     const files = []
     
-    // Daily memory files
-    if (fs.existsSync(MEMORY_DIR)) {
-      const entries = fs.readdirSync(MEMORY_DIR)
+    // Helper to scan directories recursively
+    function scanDir(dir, prefix = '') {
+      if (!fs.existsSync(dir)) return
+      
+      const entries = fs.readdirSync(dir, { withFileTypes: true })
       for (const entry of entries) {
-        if (entry.endsWith('.md')) {
-          const filePath = path.join(MEMORY_DIR, entry)
-          const stats = fs.statSync(filePath)
+        const fullPath = path.join(dir, entry.name)
+        const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name
+        
+        if (entry.isDirectory()) {
+          scanDir(fullPath, relativePath)
+        } else if (entry.name.endsWith('.md') || entry.name.endsWith('.json') || entry.name.endsWith('.jsonl')) {
+          const stats = fs.statSync(fullPath)
           files.push({
-            name: entry,
-            path: filePath,
-            type: 'daily',
-            date: entry.replace('.md', ''),
+            name: relativePath,
+            path: fullPath,
+            type: entry.name.endsWith('.md') ? 'daily' : 'data',
+            date: entry.name.replace('.md', ''),
             size: stats.size,
             modified: stats.mtime.toISOString()
           })
         }
       }
     }
+    
+    scanDir(MEMORY_DIR)
     
     // Main MEMORY.md
     if (fs.existsSync(MAIN_MEMORY)) {
@@ -53,15 +61,21 @@ router.get('/files', (req, res) => {
 })
 
 // Get file content
-router.get('/file/:name', (req, res) => {
+router.get('/file/*', (req, res) => {
   try {
-    const fileName = req.params.name
+    const fileName = req.params[0]
     let filePath
     
     if (fileName === 'MEMORY.md') {
       filePath = MAIN_MEMORY
     } else {
+      // Security: ensure path stays within MEMORY_DIR
       filePath = path.join(MEMORY_DIR, fileName)
+      const resolvedPath = path.resolve(filePath)
+      const resolvedMemoryDir = path.resolve(MEMORY_DIR)
+      if (!resolvedPath.startsWith(resolvedMemoryDir)) {
+        return res.status(403).json({ error: 'Access denied' })
+      }
     }
     
     if (!fs.existsSync(filePath)) {
@@ -85,38 +99,52 @@ router.get('/file/:name', (req, res) => {
 // Search memory files
 router.get('/search', (req, res) => {
   try {
-    const query = req.params.q?.toLowerCase() || req.query.q?.toLowerCase() || ''
+    const query = req.query.q?.toLowerCase() || ''
     if (!query) return res.json({ results: [] })
     
     const results = []
+    const MAX_RESULTS = 20
     
-    // Search daily memory files
-    if (fs.existsSync(MEMORY_DIR)) {
-      const entries = fs.readdirSync(MEMORY_DIR)
+    // Helper to search files recursively
+    function searchDir(dir, prefix = '') {
+      if (!fs.existsSync(dir)) return
+      
+      const entries = fs.readdirSync(dir, { withFileTypes: true })
       for (const entry of entries) {
-        if (entry.endsWith('.md')) {
-          const filePath = path.join(MEMORY_DIR, entry)
-          const content = fs.readFileSync(filePath, 'utf8')
-          
-          if (content.toLowerCase().includes(query)) {
-            // Find matching lines
-            const lines = content.split('\n')
-            const matches = lines
-              .map((line, idx) => ({ line, idx, match: line.toLowerCase().includes(query) }))
-              .filter(x => x.match)
-              .slice(0, 5)
+        if (results.length >= MAX_RESULTS) return
+        
+        const fullPath = path.join(dir, entry.name)
+        const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name
+        
+        if (entry.isDirectory()) {
+          searchDir(fullPath, relativePath)
+        } else if (entry.name.endsWith('.md')) {
+          try {
+            const content = fs.readFileSync(fullPath, 'utf8')
             
-            if (matches.length > 0) {
-              results.push({
-                file: entry,
-                type: 'daily',
-                matches: matches.map(m => ({ line: m.line.trim(), lineNum: m.idx + 1 }))
-              })
+            if (content.toLowerCase().includes(query)) {
+              const lines = content.split('\n')
+              const matches = lines
+                .map((line, idx) => ({ line, idx, match: line.toLowerCase().includes(query) }))
+                .filter(x => x.match)
+                .slice(0, 5)
+              
+              if (matches.length > 0) {
+                results.push({
+                  file: relativePath,
+                  type: 'daily',
+                  matches: matches.map(m => ({ line: m.line.trim(), lineNum: m.idx + 1 }))
+                })
+              }
             }
+          } catch (err) {
+            // Skip files that can't be read
           }
         }
       }
     }
+    
+    searchDir(MEMORY_DIR)
     
     // Search main MEMORY.md
     if (fs.existsSync(MAIN_MEMORY)) {
