@@ -114,79 +114,54 @@ function App() {
     createVoices(ctx, masterGain, mood)
   }, [mood])
 
-  // Create organic voices - more dynamic and varied
+  // Create organic voices - simplified for reliability
   const createVoices = (ctx: AudioContext, destination: GainNode, mood: MoodParams) => {
+    // Stop existing voices
     voicesRef.current.forEach(v => {
-      try { v.osc.stop(); v.lfo.stop() } catch (e) {}
+      try { 
+        v.osc.stop()
+        v.lfo.stop()
+      } catch (e) {}
     })
     voicesRef.current = []
     baseFreqsRef.current = []
     
-    const numVoices = Math.floor(3 + mood.density * 10)
-    // More interesting base frequency selection
-    const baseNotes = [55, 65.41, 73.42, 82.41, 98, 110, 130.81] // A1, C2, D2, E2, G2, A2, C3
-    const baseFreq = baseNotes[Math.floor(mood.intensity * (baseNotes.length - 1))]
-    
-    // Create filter for dynamic tone
-    const filter = ctx.createBiquadFilter()
-    filter.type = 'lowpass'
-    filter.frequency.value = 200 + mood.intensity * 3000
-    filter.Q.value = 1 + mood.chaos * 5
-    filter.connect(destination)
+    // Fewer voices for clarity
+    const numVoices = Math.floor(2 + mood.density * 6)
+    const baseFreq = 110 // A2
     
     for (let i = 0; i < numVoices; i++) {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       const panner = ctx.createStereoPanner()
-      const lfo = ctx.createOscillator()
-      const lfoGain = ctx.createGain()
       
-      // Varied harmonic ratios based on mood
-      const ratios = mood.chaos > 0.5 
-        ? [1, 1.25, 1.5, 1.75, 2, 2.33, 2.66, 3] // More dissonant
-        : [1, 1.5, 2, 2.5, 3, 4, 5, 6] // More harmonic
-      const ratio = ratios[i % ratios.length] * (1 + Math.random() * mood.chaos * 0.2)
+      // Simple harmonic series
+      const ratio = [1, 1.5, 2, 2.5, 3, 4][i % 6]
       const freq = baseFreq * ratio
-      
-      // Store base frequency for modulation
       baseFreqsRef.current.push(freq)
       
       osc.frequency.value = freq
+      osc.type = i % 2 === 0 ? 'sine' : 'triangle'
       
-      // Varied waveforms - simpler for compatibility
-      const waveforms: OscillatorType[] = ['sine', 'triangle', 'sawtooth']
-      osc.type = waveforms[i % waveforms.length]
+      // Stereo spread
+      panner.pan.value = (i / (numVoices - 1) - 0.5) * mood.density
       
-      // LFO for pitch drift - speed varies with chaos
-      lfo.frequency.value = 0.02 + Math.random() * 0.3 * (1 + mood.chaos)
-      lfoGain.gain.value = freq * 0.02 * mood.intensity * (1 + mood.chaos)
-      
-      // Stereo spread varies with density
-      const panSpread = mood.density * 2
-      panner.pan.value = (Math.random() - 0.5) * panSpread
-      
-      // Dynamic envelope based on intensity - louder
+      // Louder volume
       const now = ctx.currentTime
-      const attack = 0.5 + (1 - mood.intensity) * 2
-      const sustain = 0.15 / numVoices * (0.5 + mood.intensity)
-      
       gain.gain.setValueAtTime(0, now)
-      gain.gain.linearRampToValueAtTime(sustain, now + attack)
+      gain.gain.linearRampToValueAtTime(0.2 / numVoices, now + 1)
       
-      // Add subtle amplitude LFO for movement
-      const ampLfo = ctx.createOscillator()
-      const ampLfoGain = ctx.createGain()
-      ampLfo.frequency.value = 0.1 + Math.random() * 0.5
-      ampLfoGain.gain.value = 0.1 * mood.intensity
-      ampLfo.connect(ampLfoGain)
-      ampLfoGain.connect(gain.gain)
-      ampLfo.start(now)
-      
+      // Pitch LFO
+      const lfo = ctx.createOscillator()
+      const lfoGain = ctx.createGain()
+      lfo.frequency.value = 0.1
+      lfoGain.gain.value = freq * 0.01
       lfo.connect(lfoGain)
       lfoGain.connect(osc.frequency)
+      
       osc.connect(gain)
       gain.connect(panner)
-      panner.connect(filter)
+      panner.connect(destination)
       
       osc.start(now)
       lfo.start(now)
@@ -315,22 +290,21 @@ function App() {
         trebleEnergy = audioData.slice(trebleStart).reduce((a: number, b: number) => a + b, 0) / (audioData.length - trebleStart) / 255
       }
       
-      // Pulsating background layers
-      const pulseSpeed = 0.5 + avgVolume * 2
-      const pulsePhase = time * pulseSpeed
+      // Simple static background - no flashing
+      ctx.fillStyle = palette.bg
+      ctx.fillRect(0, 0, width, height)
       
-      // Layer 1: Deep background pulse
-      const bgPulse = 1 + Math.sin(pulsePhase) * 0.1 * avgVolume
+      // Subtle animated gradient overlay
+      const pulsePhase = time * 0.3
       const bgGradient = ctx.createRadialGradient(
-        width / 2 + Math.sin(time * 0.3) * 150 * bgPulse,
-        height / 2 + Math.cos(time * 0.2) * 150 * bgPulse,
+        width / 2 + Math.sin(pulsePhase) * 50,
+        height / 2 + Math.cos(pulsePhase) * 50,
         0,
-        width / 2, height / 2, Math.max(width, height) * bgPulse
+        width / 2, height / 2, Math.max(width, height)
       )
-      bgGradient.addColorStop(0, palette.bg)
-      bgGradient.addColorStop(0.4, palette.secondary + '15')
-      bgGradient.addColorStop(0.7, palette.tertiary + '10')
-      bgGradient.addColorStop(1, palette.bg)
+      bgGradient.addColorStop(0, palette.secondary + '08')
+      bgGradient.addColorStop(0.5, 'transparent')
+      bgGradient.addColorStop(1, palette.tertiary + '05')
       ctx.fillStyle = bgGradient
       ctx.fillRect(0, 0, width, height)
       
