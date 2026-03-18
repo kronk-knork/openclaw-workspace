@@ -53,6 +53,7 @@ function App() {
     space: 0.5,
     color: 'dawn'
   })
+  const moodRef = useRef(mood)
   
   // Keep mood ref in sync
   useEffect(() => {
@@ -275,7 +276,7 @@ function App() {
       ctx.fillRect(0, 0, width, height)
       
       // Get audio data
-      let audioData: Uint8Array | null = null
+      let audioData: any = null
       if (analyserRef.current && isPlaying) {
         audioData = new Uint8Array(analyserRef.current.frequencyBinCount)
         analyserRef.current.getByteFrequencyData(audioData)
