@@ -265,39 +265,72 @@ function App() {
       // Get audio data
       let audioData: any = null
       let avgVolume = 0
+      let bassEnergy = 0
+      let trebleEnergy = 0
       if (analyserRef.current && isPlaying) {
         audioData = new Uint8Array(analyserRef.current.frequencyBinCount)
         analyserRef.current.getByteFrequencyData(audioData)
         avgVolume = audioData.reduce((a: number, b: number) => a + b, 0) / audioData.length / 255
+        
+        // Split frequencies
+        const bassEnd = Math.floor(audioData.length * 0.1)
+        const trebleStart = Math.floor(audioData.length * 0.5)
+        bassEnergy = audioData.slice(0, bassEnd).reduce((a: number, b: number) => a + b, 0) / bassEnd / 255
+        trebleEnergy = audioData.slice(trebleStart).reduce((a: number, b: number) => a + b, 0) / (audioData.length - trebleStart) / 255
       }
       
-      // Dynamic background
+      // Pulsating background layers
+      const pulseSpeed = 0.5 + avgVolume * 2
+      const pulsePhase = time * pulseSpeed
+      
+      // Layer 1: Deep background pulse
+      const bgPulse = 1 + Math.sin(pulsePhase) * 0.1 * avgVolume
       const bgGradient = ctx.createRadialGradient(
-        width / 2 + Math.sin(time * 0.5) * 100,
-        height / 2 + Math.cos(time * 0.3) * 100,
+        width / 2 + Math.sin(time * 0.3) * 150 * bgPulse,
+        height / 2 + Math.cos(time * 0.2) * 150 * bgPulse,
         0,
-        width / 2, height / 2, Math.max(width, height)
+        width / 2, height / 2, Math.max(width, height) * bgPulse
       )
       bgGradient.addColorStop(0, palette.bg)
-      bgGradient.addColorStop(0.5, palette.secondary + '20')
+      bgGradient.addColorStop(0.4, palette.secondary + '15')
+      bgGradient.addColorStop(0.7, palette.tertiary + '10')
       bgGradient.addColorStop(1, palette.bg)
       ctx.fillStyle = bgGradient
       ctx.fillRect(0, 0, width, height)
       
-      // Spawn particles based on audio
-      const targetParticles = Math.floor(20 + mood.density * 80)
-      if (particlesRef.current.length < targetParticles && Math.random() < (0.1 + avgVolume * mood.intensity)) {
+      // Layer 2: Animated glow orbs in background
+      const numGlowOrbs = 3
+      for (let i = 0; i < numGlowOrbs; i++) {
+        const orbPhase = pulsePhase + i * (Math.PI * 2 / numGlowOrbs)
+        const orbX = width / 2 + Math.cos(orbPhase * 0.5) * width * 0.3
+        const orbY = height / 2 + Math.sin(orbPhase * 0.7) * height * 0.3
+        const orbSize = 100 + avgVolume * 200 + Math.sin(orbPhase * 2) * 50
+        const orbAlpha = 0.05 + avgVolume * 0.1
+        
+        const orbGrad = ctx.createRadialGradient(orbX, orbY, 0, orbX, orbY, orbSize)
+        orbGrad.addColorStop(0, palette.primary + Math.floor(orbAlpha * 255).toString(16).padStart(2, '0'))
+        orbGrad.addColorStop(1, 'transparent')
+        
+        ctx.fillStyle = orbGrad
+        ctx.fillRect(0, 0, width, height)
+      }
+      
+      // Spawn particles based on audio - more reactive
+      const targetParticles = Math.floor(30 + mood.density * 100)
+      const spawnRate = 0.05 + avgVolume * mood.intensity * 0.5
+      if (particlesRef.current.length < targetParticles && Math.random() < spawnRate) {
         const angle = Math.random() * Math.PI * 2
         const dist = Math.random() * Math.min(width, height) * 0.4
+        const sizeBoost = bassEnergy * 15 // Bass makes bigger particles
         particlesRef.current.push({
           x: width / 2 + Math.cos(angle) * dist,
           y: height / 2 + Math.sin(angle) * dist,
-          vx: (Math.random() - 0.5) * 2,
-          vy: (Math.random() - 0.5) * 2,
-          size: 2 + Math.random() * 6 + avgVolume * 10,
+          vx: (Math.random() - 0.5) * 3 * (1 + trebleEnergy),
+          vy: (Math.random() - 0.5) * 3 * (1 + trebleEnergy),
+          size: 3 + Math.random() * 8 + sizeBoost,
           hue: Math.random() * 60 + (mood.color === 'nebula' ? 300 : mood.color === 'aurora' ? 150 : mood.color === 'ember' ? 10 : 200),
           life: 1,
-          maxLife: 150 + Math.random() * 100,
+          maxLife: 100 + Math.random() * 150 * (1 + avgVolume),
           connections: []
         })
       }
