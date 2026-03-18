@@ -17,6 +17,14 @@ interface MoodParams {
   color: keyof typeof PALETTES
 }
 
+interface Voice {
+  osc: OscillatorNode
+  gain: GainNode
+  panner: StereoPannerNode
+  lfo: OscillatorNode
+  lfoGain: GainNode
+}
+
 interface Particle {
   x: number
   y: number
@@ -32,9 +40,12 @@ function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const audioContextRef = useRef<AudioContext | null>(null)
   const analyserRef = useRef<AnalyserNode | null>(null)
+  const masterGainRef = useRef<GainNode | null>(null)
+  const voicesRef = useRef<Voice[]>([])
   const animationRef = useRef<number>()
   const particlesRef = useRef<Particle[]>([])
   const timeRef = useRef(0)
+  const moodRef = useRef(mood)
   
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
@@ -45,6 +56,11 @@ function App() {
     color: 'dawn'
   })
 
+  // Keep mood ref in sync
+  useEffect(() => {
+    moodRef.current = mood
+  }, [mood])
+
   const palette = PALETTES[mood.color]
 
   // Initialize audio
@@ -54,16 +70,32 @@ function App() {
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
     audioContextRef.current = ctx
     
+    const masterGain = ctx.createGain()
+    masterGain.gain.value = 0.3
+    masterGainRef.current = masterGain
+    
     const analyser = ctx.createAnalyser()
     analyser.fftSize = 256
     analyserRef.current = analyser
     
+    masterGain.connect(analyser)
+    analyser.connect(ctx.destination)
+    
     // Create drone based on mood
-    createDrone(ctx, analyser, mood)
+    createVoices(ctx, masterGain, mood)
   }, [mood])
 
-  // Create organic drone
-  const createDrone = (ctx: AudioContext, analyser: AnalyserNode, mood: MoodParams) => {
+  // Create organic voices with LFOs
+  const createVoices = (ctx: AudioContext, destination: GainNode, mood: MoodParams) => {
+    // Clear existing voices
+    voicesRef.current.forEach(v => {
+      try {
+        v.osc.stop()
+        v.lfo.stop()
+      } catch (e) {}
+    })
+    voicesRef.current = []
+    
     const numVoices = Math.floor(3 + mood.complexity * 8)
     const baseFreq = 110 * Math.pow(2, Math.floor(mood.energy * 3))
     
@@ -72,25 +104,55 @@ function App() {
       const gain = ctx.createGain()
       const panner = ctx.createStereoPanner()
       
+      // LFO for pitch drift
+      const lfo = ctx.createOscillator()
+      const lfoGain = ctx.createGain()
+      
       // Organic frequency distribution
       const ratio = 1 + (i / numVoices) * mood.complexity * 2
-      osc.frequency.value = baseFreq * ratio * (0.98 + Math.random() * 0.04)
+      const freq = baseFreq * ratio * (0.98 + Math.random() * 0.04)
+      osc.frequency.value = freq
+      
+      // LFO settings - slow drift
+      lfo.frequency.value = 0.1 + Math.random() * 0.3
+      lfoGain.gain.value = freq * 0.02 * mood.energy
       
       // Stereo spread
       panner.pan.value = (i / (numVoices - 1) - 0.5) * 2 * mood.space
       
       // Gentle volume envelope
-      gain.gain.setValueAtTime(0, ctx.currentTime)
-      gain.gain.linearRampToValueAtTime(0.1 / numVoices, ctx.currentTime + 2)
+      const now = ctx.currentTime
+      gain.gain.setValueAtTime(0, now)
+      gain.gain.linearRampToValueAtTime(0.08 / numVoices, now + 2)
       
+      // Connect LFO to pitch
+      lfo.connect(lfoGain)
+      lfoGain.connect(osc.frequency)
+      
+      // Connect audio chain
       osc.connect(gain)
       gain.connect(panner)
-      panner.connect(analyser)
-      analyser.connect(ctx.destination)
+      panner.connect(destination)
       
-      osc.start()
+      // Start
+      osc.start(now)
+      lfo.start(now)
+      
+      voicesRef.current.push({ osc, gain, panner, lfo, lfoGain })
     }
   }
+
+  // Update voices when mood changes
+  useEffect(() => {
+    if (!audioContextRef.current || !masterGainRef.current) return
+    
+    // Debounced recreation
+    const timeout = setTimeout(() => {
+      createVoices(audioContextRef.current!, masterGainRef.current!, mood)
+    }, 100)
+    
+    return () => clearTimeout(timeout)
+  }, [mood])
 
   // Toggle play
   const togglePlay = useCallback(async () => {
