@@ -95,13 +95,18 @@ function App() {
 
   // Initialize audio
   const initAudio = useCallback(async () => {
-    if (audioContextRef.current) return
+    if (audioContextRef.current) {
+      console.log('Audio already initialized, state:', audioContextRef.current.state)
+      return
+    }
     
+    console.log('Creating audio context...')
     const ctx = new (window.AudioContext || (window as any).webkitAudioContext)()
     audioContextRef.current = ctx
+    console.log('Audio context created, state:', ctx.state)
     
     const masterGain = ctx.createGain()
-    masterGain.gain.value = 0.3
+    masterGain.gain.value = 0.5 // Higher master volume
     masterGainRef.current = masterGain
     
     const analyser = ctx.createAnalyser()
@@ -111,63 +116,49 @@ function App() {
     masterGain.connect(analyser)
     analyser.connect(ctx.destination)
     
+    console.log('Creating voices...')
     createVoices(ctx, masterGain, mood)
+    console.log('Voices created:', voicesRef.current.length)
   }, [mood])
 
-  // Create organic voices - simplified for reliability
-  const createVoices = (ctx: AudioContext, destination: GainNode, mood: MoodParams) => {
+  // Create organic voices - SUPER SIMPLE TEST
+  const createVoices = (ctx: AudioContext, destination: GainNode, _mood: MoodParams) => {
     // Stop existing voices
     voicesRef.current.forEach(v => {
       try { 
         v.osc.stop()
-        v.lfo.stop()
       } catch (e) {}
     })
     voicesRef.current = []
     baseFreqsRef.current = []
     
-    // Fewer voices for clarity
-    const numVoices = Math.floor(2 + mood.density * 6)
-    const baseFreq = 110 // A2
+    console.log('Creating simple test tone...')
     
-    for (let i = 0; i < numVoices; i++) {
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      const panner = ctx.createStereoPanner()
-      
-      // Simple harmonic series
-      const ratio = [1, 1.5, 2, 2.5, 3, 4][i % 6]
-      const freq = baseFreq * ratio
-      baseFreqsRef.current.push(freq)
-      
-      osc.frequency.value = freq
-      osc.type = i % 2 === 0 ? 'sine' : 'triangle'
-      
-      // Stereo spread
-      panner.pan.value = (i / (numVoices - 1) - 0.5) * mood.density
-      
-      // Louder volume
-      const now = ctx.currentTime
-      gain.gain.setValueAtTime(0, now)
-      gain.gain.linearRampToValueAtTime(0.2 / numVoices, now + 1)
-      
-      // Pitch LFO
-      const lfo = ctx.createOscillator()
-      const lfoGain = ctx.createGain()
-      lfo.frequency.value = 0.1
-      lfoGain.gain.value = freq * 0.01
-      lfo.connect(lfoGain)
-      lfoGain.connect(osc.frequency)
-      
-      osc.connect(gain)
-      gain.connect(panner)
-      panner.connect(destination)
-      
-      osc.start(now)
-      lfo.start(now)
-      
-      voicesRef.current.push({ osc, gain, panner, lfo, lfoGain })
-    }
+    // Just ONE voice at 440Hz (concert A) - should be clearly audible
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    
+    osc.frequency.value = 440
+    osc.type = 'sine'
+    
+    // MAXIMUM VOLUME
+    gain.gain.value = 1.0
+    
+    osc.connect(gain)
+    gain.connect(destination)
+    
+    const now = ctx.currentTime
+    osc.start(now)
+    
+    voicesRef.current.push({ 
+      osc, 
+      gain, 
+      panner: ctx.createStereoPanner(), 
+      lfo: osc, 
+      lfoGain: gain 
+    })
+    
+    console.log('Test tone created at 440Hz, volume:', gain.gain.value)
   }
 
   // Update voices on mood change
@@ -181,14 +172,27 @@ function App() {
 
   // Toggle play
   const togglePlay = useCallback(async () => {
+    console.log('Toggle play clicked, isPlaying:', isPlaying)
     if (!isPlaying) {
       await initAudio()
       // Ensure audio context is running
       if (audioContextRef.current?.state === 'suspended') {
+        console.log('Resuming suspended audio context...')
         await audioContextRef.current.resume()
       }
+      console.log('Audio context state after resume:', audioContextRef.current?.state)
+      console.log('Number of voices:', voicesRef.current.length)
+      
+      // Test if audio is actually playing
+      if (voicesRef.current.length === 0) {
+        console.error('No voices created!')
+      } else {
+        console.log('First voice frequency:', voicesRef.current[0]?.osc?.frequency?.value)
+      }
+      
       setIsPlaying(true)
     } else {
+      console.log('Suspending audio...')
       await audioContextRef.current?.suspend()
       setIsPlaying(false)
     }
@@ -220,8 +224,9 @@ function App() {
         isDown: mouseRef.current.isDown
       }
       
-      // Drag modulation - only when dragging
+      // Drag modulation - disabled for simple test
       if (mouseRef.current.isDown && audioContextRef.current && isPlaying) {
+        // Just visual feedback for now
         const centerX = canvas.width / 2
         const centerY = canvas.height / 2
         const dx = (mouseRef.current.x - centerX) / (canvas.width / 2)
@@ -229,16 +234,6 @@ function App() {
         const distance = Math.min(Math.sqrt(dx * dx + dy * dy), 1)
         
         setDragModulation({ x: dx, y: dy, intensity: distance })
-        
-        // Modulate voices in real-time - set absolute values, don't multiply
-        voicesRef.current.forEach((v, i) => {
-          const baseFreq = baseFreqsRef.current[i] || 110
-          // X = stereo pan (-1 to 1)
-          v.panner.pan.value = dx * mood.density
-          // Y = pitch shift (0.5x to 2x)
-          const pitchMult = 1 + dy * mood.chaos
-          v.osc.frequency.setTargetAtTime(baseFreq * pitchMult, audioContextRef.current!.currentTime, 0.1)
-        })
       }
     }
     
@@ -360,13 +355,17 @@ function App() {
         p.y += p.vy + Math.cos(time + i) * 0.5
         p.life -= 1 / p.maxLife
         
-        // Mouse interaction
-        const dx = mouseRef.current.x - p.x
-        const dy = mouseRef.current.y - p.y
+        // Mouse interaction - repel normally, attract on drag
+        const dx = p.x - mouseRef.current.x
+        const dy = p.y - mouseRef.current.y
         const dist = Math.sqrt(dx * dx + dy * dy)
-        if (dist < 150) {
-          p.vx += dx / dist * 0.5
-          p.vy += dy / dist * 0.5
+        const interactionDist = mouseRef.current.isDown ? 250 : 80
+        
+        if (dist < interactionDist) {
+          const force = mouseRef.current.isDown ? 0.8 : 0.3
+          const direction = mouseRef.current.isDown ? -1 : 1 // -1 = attract, 1 = repel
+          p.vx += (dx / dist) * force * direction
+          p.vy += (dy / dist) * force * direction
         }
         
         if (p.life <= 0 || p.x < -50 || p.x > width + 50 || p.y < -50 || p.y > height + 50) {
