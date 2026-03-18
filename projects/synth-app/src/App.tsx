@@ -42,10 +42,8 @@ function App() {
   const analyserRef = useRef<AnalyserNode | null>(null)
   const masterGainRef = useRef<GainNode | null>(null)
   const voicesRef = useRef<Voice[]>([])
-  const animationRef = useRef<number>()
   const particlesRef = useRef<Particle[]>([])
   const timeRef = useRef(0)
-  const moodRef = useRef(mood)
   
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
@@ -55,13 +53,36 @@ function App() {
     space: 0.5,
     color: 'dawn'
   })
-
+  
   // Keep mood ref in sync
   useEffect(() => {
     moodRef.current = mood
   }, [mood])
 
   const palette = PALETTES[mood.color]
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      // Stop all voices
+      voicesRef.current.forEach(v => {
+        try {
+          v.osc.stop()
+          v.lfo.stop()
+          v.osc.disconnect()
+          v.lfo.disconnect()
+          v.gain.disconnect()
+          v.panner.disconnect()
+        } catch (e) {}
+      })
+      voicesRef.current = []
+      
+      // Close audio context
+      if (audioContextRef.current?.state !== 'closed') {
+        audioContextRef.current?.close()
+      }
+    }
+  }, [])
 
   // Initialize audio
   const initAudio = useCallback(async () => {
