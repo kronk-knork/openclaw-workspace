@@ -1,28 +1,50 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import './App.css'
 
-// Organic color palettes
+// Rich color palettes with gradients
 const PALETTES = {
-  dawn: { bg: '#1a1a2e', primary: '#e94560', secondary: '#533483', accent: '#0f3460' },
-  forest: { bg: '#0f2027', primary: '#4ecca3', secondary: '#45b7a0', accent: '#2c5f2d' },
-  ocean: { bg: '#0a192f', primary: '#64ffda', secondary: '#8892b0', accent: '#112240' },
-  ember: { bg: '#1a0f0f', primary: '#ff6b35', secondary: '#f7931e', accent: '#4a1c1c' },
+  nebula: {
+    bg: '#0a0a0f',
+    primary: '#ff006e',
+    secondary: '#8338ec',
+    tertiary: '#3a86ff',
+    glow: '#ff006e'
+  },
+  aurora: {
+    bg: '#051a1a',
+    primary: '#06ffa5',
+    secondary: '#00d9ff',
+    tertiary: '#7b2cbf',
+    glow: '#06ffa5'
+  },
+  ember: {
+    bg: '#1a0a05',
+    primary: '#ff4d00',
+    secondary: '#ff9500',
+    tertiary: '#ff2e63',
+    glow: '#ff4d00'
+  },
+  ocean: {
+    bg: '#0a151f',
+    primary: '#00d4ff',
+    secondary: '#0099cc',
+    tertiary: '#7b68ee',
+    glow: '#00d4ff'
+  },
+  void: {
+    bg: '#050505',
+    primary: '#ffffff',
+    secondary: '#888888',
+    tertiary: '#444444',
+    glow: '#ffffff'
+  }
 }
 
-// Simplified mood parameters
 interface MoodParams {
-  energy: number      // 0-1: calm to intense
-  complexity: number  // 0-1: simple to rich
-  space: number       // 0-1: dry to spacious
+  intensity: number    // 0-1: calm to intense
+  density: number      // 0-1: sparse to dense
+  chaos: number       // 0-1: ordered to chaotic
   color: keyof typeof PALETTES
-}
-
-interface Voice {
-  osc: OscillatorNode
-  gain: GainNode
-  panner: StereoPannerNode
-  lfo: OscillatorNode
-  lfoGain: GainNode
 }
 
 interface Particle {
@@ -34,6 +56,15 @@ interface Particle {
   hue: number
   life: number
   maxLife: number
+  connections: number[]
+}
+
+interface Voice {
+  osc: OscillatorNode
+  gain: GainNode
+  panner: StereoPannerNode
+  lfo: OscillatorNode
+  lfoGain: GainNode
 }
 
 function App() {
@@ -44,46 +75,19 @@ function App() {
   const voicesRef = useRef<Voice[]>([])
   const particlesRef = useRef<Particle[]>([])
   const timeRef = useRef(0)
+  const mouseRef = useRef({ x: 0, y: 0 })
   
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
+  const [activeControl, setActiveControl] = useState<string | null>(null)
   const [mood, setMood] = useState<MoodParams>({
-    energy: 0.5,
-    complexity: 0.5,
-    space: 0.5,
-    color: 'dawn'
+    intensity: 0.5,
+    density: 0.5,
+    chaos: 0.3,
+    color: 'nebula'
   })
-  const moodRef = useRef(mood)
-  
-  // Keep mood ref in sync
-  useEffect(() => {
-    moodRef.current = mood
-  }, [mood])
 
   const palette = PALETTES[mood.color]
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      // Stop all voices
-      voicesRef.current.forEach(v => {
-        try {
-          v.osc.stop()
-          v.lfo.stop()
-          v.osc.disconnect()
-          v.lfo.disconnect()
-          v.gain.disconnect()
-          v.panner.disconnect()
-        } catch (e) {}
-      })
-      voicesRef.current = []
-      
-      // Close audio context
-      if (audioContextRef.current?.state !== 'closed') {
-        audioContextRef.current?.close()
-      }
-    }
-  }, [])
 
   // Initialize audio
   const initAudio = useCallback(async () => {
@@ -97,66 +101,53 @@ function App() {
     masterGainRef.current = masterGain
     
     const analyser = ctx.createAnalyser()
-    analyser.fftSize = 256
+    analyser.fftSize = 512
     analyserRef.current = analyser
     
     masterGain.connect(analyser)
     analyser.connect(ctx.destination)
     
-    // Create drone based on mood
     createVoices(ctx, masterGain, mood)
   }, [mood])
 
-  // Create organic voices with LFOs
+  // Create organic voices
   const createVoices = (ctx: AudioContext, destination: GainNode, mood: MoodParams) => {
-    // Clear existing voices
     voicesRef.current.forEach(v => {
-      try {
-        v.osc.stop()
-        v.lfo.stop()
-      } catch (e) {}
+      try { v.osc.stop(); v.lfo.stop() } catch (e) {}
     })
     voicesRef.current = []
     
-    const numVoices = Math.floor(3 + mood.complexity * 8)
-    const baseFreq = 110 * Math.pow(2, Math.floor(mood.energy * 3))
+    const numVoices = Math.floor(2 + mood.density * 12)
+    const baseFreq = 55 * Math.pow(2, Math.floor(mood.intensity * 4))
     
     for (let i = 0; i < numVoices; i++) {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
       const panner = ctx.createStereoPanner()
-      
-      // LFO for pitch drift
       const lfo = ctx.createOscillator()
       const lfoGain = ctx.createGain()
       
-      // Organic frequency distribution
-      const ratio = 1 + (i / numVoices) * mood.complexity * 2
-      const freq = baseFreq * ratio * (0.98 + Math.random() * 0.04)
+      const ratio = [1, 1.5, 2, 2.5, 3, 4][i % 6] * (1 + Math.random() * mood.chaos * 0.1)
+      const freq = baseFreq * ratio
+      
       osc.frequency.value = freq
+      osc.type = i % 3 === 0 ? 'sine' : i % 3 === 1 ? 'triangle' : 'sawtooth'
       
-      // LFO settings - slow drift
-      lfo.frequency.value = 0.1 + Math.random() * 0.3
-      lfoGain.gain.value = freq * 0.02 * mood.energy
+      lfo.frequency.value = 0.05 + Math.random() * 0.2
+      lfoGain.gain.value = freq * 0.03 * mood.intensity
       
-      // Stereo spread
-      panner.pan.value = (i / (numVoices - 1) - 0.5) * 2 * mood.space
+      panner.pan.value = (Math.random() - 0.5) * 2 * mood.density
       
-      // Gentle volume envelope
       const now = ctx.currentTime
       gain.gain.setValueAtTime(0, now)
-      gain.gain.linearRampToValueAtTime(0.08 / numVoices, now + 2)
+      gain.gain.exponentialRampToValueAtTime(0.05 / numVoices, now + 3)
       
-      // Connect LFO to pitch
       lfo.connect(lfoGain)
       lfoGain.connect(osc.frequency)
-      
-      // Connect audio chain
       osc.connect(gain)
       gain.connect(panner)
       panner.connect(destination)
       
-      // Start
       osc.start(now)
       lfo.start(now)
       
@@ -164,15 +155,12 @@ function App() {
     }
   }
 
-  // Update voices when mood changes
+  // Update voices on mood change
   useEffect(() => {
     if (!audioContextRef.current || !masterGainRef.current) return
-    
-    // Debounced recreation
     const timeout = setTimeout(() => {
       createVoices(audioContextRef.current!, masterGainRef.current!, mood)
-    }, 100)
-    
+    }, 150)
     return () => clearTimeout(timeout)
   }, [mood])
 
@@ -188,60 +176,7 @@ function App() {
     }
   }, [isPlaying, initAudio])
 
-  // Particle system
-  const updateParticles = (ctx: CanvasRenderingContext2D, width: number, height: number, audioData: Uint8Array | null) => {
-    const particles = particlesRef.current
-    const time = timeRef.current
-    
-    // Spawn new particles based on audio
-    if (audioData && isPlaying) {
-      const avgVolume = audioData.reduce((a, b) => a + b, 0) / audioData.length
-      if (avgVolume > 50 && Math.random() < mood.energy * 0.3) {
-        particles.push({
-          x: width / 2 + (Math.random() - 0.5) * width * 0.5,
-          y: height / 2 + (Math.random() - 0.5) * height * 0.5,
-          vx: (Math.random() - 0.5) * 2,
-          vy: (Math.random() - 0.5) * 2,
-          size: 2 + Math.random() * 8 * mood.complexity,
-          hue: parseInt(palette.primary.slice(1), 16) % 360,
-          life: 1,
-          maxLife: 100 + Math.random() * 100
-        })
-      }
-    }
-    
-    // Update and draw particles
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i]
-      p.x += p.vx
-      p.y += p.vy
-      p.life -= 1 / p.maxLife
-      
-      // Organic movement
-      p.vx += Math.sin(time * 0.01 + i) * 0.1
-      p.vy += Math.cos(time * 0.01 + i) * 0.1
-      
-      if (p.life <= 0) {
-        particles.splice(i, 1)
-        continue
-      }
-      
-      // Draw particle with glow
-      const alpha = p.life * 0.8
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2)
-      ctx.fillStyle = `hsla(${p.hue + time}, 70%, 60%, ${alpha})`
-      ctx.fill()
-      
-      // Glow effect
-      ctx.shadowBlur = 20 * p.life
-      ctx.shadowColor = palette.primary
-      ctx.fill()
-      ctx.shadowBlur = 0
-    }
-  }
-
-  // Main visualizer loop
+  // Main render loop
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -258,58 +193,149 @@ function App() {
     resize()
     window.addEventListener('resize', resize)
     
+    // Track mouse
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY }
+    }
+    window.addEventListener('mousemove', handleMouseMove)
+    
     const draw = () => {
       animationId = requestAnimationFrame(draw)
-      timeRef.current += 1
-      
+      timeRef.current += 0.016
+      const time = timeRef.current
       const width = canvas.width
       const height = canvas.height
       
-      // Gradient background
-      const gradient = ctx.createRadialGradient(
-        width / 2, height / 2, 0,
-        width / 2, height / 2, Math.max(width, height)
-      )
-      gradient.addColorStop(0, palette.bg)
-      gradient.addColorStop(1, palette.accent)
-      ctx.fillStyle = gradient
-      ctx.fillRect(0, 0, width, height)
-      
       // Get audio data
       let audioData: any = null
+      let avgVolume = 0
       if (analyserRef.current && isPlaying) {
         audioData = new Uint8Array(analyserRef.current.frequencyBinCount)
         analyserRef.current.getByteFrequencyData(audioData)
+        avgVolume = audioData.reduce((a: number, b: number) => a + b, 0) / audioData.length / 255
       }
       
-      // Draw organic wave
-      ctx.beginPath()
-      ctx.strokeStyle = palette.primary
-      ctx.lineWidth = 3
-      ctx.globalAlpha = 0.6
+      // Dynamic background
+      const bgGradient = ctx.createRadialGradient(
+        width / 2 + Math.sin(time * 0.5) * 100,
+        height / 2 + Math.cos(time * 0.3) * 100,
+        0,
+        width / 2, height / 2, Math.max(width, height)
+      )
+      bgGradient.addColorStop(0, palette.bg)
+      bgGradient.addColorStop(0.5, palette.secondary + '20')
+      bgGradient.addColorStop(1, palette.bg)
+      ctx.fillStyle = bgGradient
+      ctx.fillRect(0, 0, width, height)
       
-      for (let x = 0; x < width; x += 5) {
-        const normalizedX = x / width
-        const time = timeRef.current * 0.02
+      // Spawn particles based on audio
+      const targetParticles = Math.floor(20 + mood.density * 80)
+      if (particlesRef.current.length < targetParticles && Math.random() < (0.1 + avgVolume * mood.intensity)) {
+        const angle = Math.random() * Math.PI * 2
+        const dist = Math.random() * Math.min(width, height) * 0.4
+        particlesRef.current.push({
+          x: width / 2 + Math.cos(angle) * dist,
+          y: height / 2 + Math.sin(angle) * dist,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          size: 2 + Math.random() * 6 + avgVolume * 10,
+          hue: Math.random() * 60 + (mood.color === 'nebula' ? 300 : mood.color === 'aurora' ? 150 : mood.color === 'ember' ? 10 : 200),
+          life: 1,
+          maxLife: 150 + Math.random() * 100,
+          connections: []
+        })
+      }
+      
+      // Update and draw particles
+      const particles = particlesRef.current
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]
         
-        let y = height / 2
-        y += Math.sin(normalizedX * Math.PI * 4 + time) * 50 * mood.energy
-        y += Math.sin(normalizedX * Math.PI * 8 + time * 1.5) * 30 * mood.complexity
+        // Movement with chaos
+        p.vx += (Math.random() - 0.5) * mood.chaos * 0.5
+        p.vy += (Math.random() - 0.5) * mood.chaos * 0.5
+        p.vx *= 0.99
+        p.vy *= 0.99
         
-        if (audioData) {
-          const audioIndex = Math.floor(normalizedX * audioData.length)
-          y += (audioData[audioIndex] / 255 - 0.5) * 100 * mood.energy
+        p.x += p.vx + Math.sin(time + i) * 0.5
+        p.y += p.vy + Math.cos(time + i) * 0.5
+        p.life -= 1 / p.maxLife
+        
+        // Mouse interaction
+        const dx = mouseRef.current.x - p.x
+        const dy = mouseRef.current.y - p.y
+        const dist = Math.sqrt(dx * dx + dy * dy)
+        if (dist < 150) {
+          p.vx += dx / dist * 0.5
+          p.vy += dy / dist * 0.5
         }
         
-        if (x === 0) ctx.moveTo(x, y)
-        else ctx.lineTo(x, y)
+        if (p.life <= 0 || p.x < -50 || p.x > width + 50 || p.y < -50 || p.y > height + 50) {
+          particles.splice(i, 1)
+          continue
+        }
+        
+        // Draw particle
+        const alpha = p.life * 0.8
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2)
+        ctx.fillStyle = `hsla(${p.hue}, 80%, 60%, ${alpha})`
+        ctx.shadowBlur = 20 * p.life
+        ctx.shadowColor = palette.glow
+        ctx.fill()
+        ctx.shadowBlur = 0
+        
+        // Connections
+        if (mood.density > 0.3) {
+          for (let j = i - 1; j >= 0; j--) {
+            const p2 = particles[j]
+            const cdx = p.x - p2.x
+            const cdy = p.y - p2.y
+            const cdist = Math.sqrt(cdx * cdx + cdy * cdy)
+            const connectDist = 100 + mood.density * 100
+            
+            if (cdist < connectDist) {
+              const lineAlpha = (1 - cdist / connectDist) * 0.3 * p.life * p2.life
+              ctx.beginPath()
+              ctx.moveTo(p.x, p.y)
+              ctx.lineTo(p2.x, p2.y)
+              ctx.strokeStyle = `hsla(${p.hue}, 60%, 50%, ${lineAlpha})`
+              ctx.lineWidth = 1
+              ctx.stroke()
+            }
+          }
+        }
       }
       
-      ctx.stroke()
-      ctx.globalAlpha = 1
+      // Audio-reactive center orb
+      const orbSize = 50 + avgVolume * 150 * mood.intensity
+      const orbGradient = ctx.createRadialGradient(
+        width / 2, height / 2, 0,
+        width / 2, height / 2, orbSize
+      )
+      orbGradient.addColorStop(0, palette.primary + '80')
+      orbGradient.addColorStop(0.5, palette.secondary + '40')
+      orbGradient.addColorStop(1, 'transparent')
       
-      // Update particles
-      updateParticles(ctx, width, height, audioData)
+      ctx.beginPath()
+      ctx.arc(width / 2, height / 2, orbSize, 0, Math.PI * 2)
+      ctx.fillStyle = orbGradient
+      ctx.fill()
+      
+      // Wave rings
+      if (isPlaying) {
+        for (let i = 0; i < 3; i++) {
+          const ringTime = (time * 2 + i * 2) % 5
+          const ringSize = ringTime * 100
+          const ringAlpha = (1 - ringTime / 5) * 0.3 * avgVolume
+          
+          ctx.beginPath()
+          ctx.arc(width / 2, height / 2, ringSize, 0, Math.PI * 2)
+          ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360}, 70%, 50%, ${ringAlpha})`
+          ctx.lineWidth = 2
+          ctx.stroke()
+        }
+      }
     }
     
     draw()
@@ -317,8 +343,21 @@ function App() {
     return () => {
       cancelAnimationFrame(animationId)
       window.removeEventListener('resize', resize)
+      window.removeEventListener('mousemove', handleMouseMove)
     }
   }, [mood, isPlaying, palette])
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      voicesRef.current.forEach(v => {
+        try { v.osc.stop(); v.lfo.stop() } catch (e) {}
+      })
+      if (audioContextRef.current?.state !== 'closed') {
+        audioContextRef.current?.close()
+      }
+    }
+  }, [])
 
   // Keyboard shortcut
   useEffect(() => {
@@ -331,6 +370,81 @@ function App() {
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [togglePlay])
+
+  // Radial control component
+  const RadialControl = ({ 
+    value, 
+    onChange, 
+    label, 
+    color 
+  }: { 
+    value: number
+    onChange: (v: number) => void
+    label: string
+    color: string
+  }) => {
+    const size = 80
+    const stroke = 8
+    const radius = (size - stroke) / 2
+    const circumference = radius * 2 * Math.PI
+    const offset = circumference - value * circumference
+    
+    return (
+      <div 
+        className="flex flex-col items-center gap-2 cursor-pointer"
+        onMouseEnter={() => setActiveControl(label)}
+        onMouseLeave={() => setActiveControl(null)}
+      >
+        <div className="relative" style={{ width: size, height: size }}>
+          <svg width={size} height={size} className="transform -rotate-90">
+            {/* Background track */}
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke="rgba(255,255,255,0.1)"
+              strokeWidth={stroke}
+            />
+            {/* Value arc */}
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              fill="none"
+              stroke={color}
+              strokeWidth={stroke}
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={offset}
+              className="transition-all duration-300"
+            />
+          </svg>
+          {/* Center value */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-white/80 text-sm font-mono">
+              {Math.round(value * 100)}
+            </span>
+          </div>
+          {/* Invisible input for interaction */}
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value={value}
+            onChange={(e) => onChange(parseFloat(e.target.value))}
+            className="absolute inset-0 opacity-0 cursor-pointer"
+          />
+        </div>
+        <span className={`text-xs uppercase tracking-wider transition-all ${
+          activeControl === label ? 'text-white' : 'text-white/40'
+        }`}>
+          {label}
+        </span>
+      </div>
+    )
+  }
 
   return (
     <div 
@@ -345,100 +459,116 @@ function App() {
         className="absolute inset-0 w-full h-full"
       />
       
-      {/* Center play button */}
+      {/* Center play button - pulsing orb */}
       <button
         onClick={togglePlay}
-        className={`
-          absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2
-          w-32 h-32 rounded-full transition-all duration-500
-          flex items-center justify-center
-          ${isPlaying 
-            ? 'bg-white/10 scale-90' 
-            : 'bg-white/20 scale-100 hover:scale-110'
-          }
-          backdrop-blur-sm border border-white/20
-        `}
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 group"
       >
-        <span className="text-6xl text-white/80">
-          {isPlaying ? '⏸' : '▶'}
-        </span>
+        <div className={`
+          w-24 h-24 rounded-full transition-all duration-500
+          flex items-center justify-center
+          ${isPlaying ? 'scale-90' : 'scale-100 group-hover:scale-110'}
+        `}
+        style={{
+          background: `radial-gradient(circle, ${palette.primary}40 0%, transparent 70%)`,
+          boxShadow: `0 0 60px ${palette.glow}40, inset 0 0 40px ${palette.primary}20`
+        }}
+        >
+          <span className="text-4xl text-white/90 drop-shadow-lg">
+            {isPlaying ? '⏸' : '▶'}
+          </span>
+        </div>
+        {/* Pulse ring */}
+        {!isPlaying && (
+          <div 
+            className="absolute inset-0 rounded-full animate-ping opacity-30"
+            style={{ background: palette.primary }}
+          />
+        )}
       </button>
       
-      {/* Floating controls - appear on hover */}
+      {/* Floating controls - radial dials */}
       <div 
         className={`
-          absolute bottom-8 left-1/2 transform -translate-x-1/2
+          absolute bottom-12 left-1/2 transform -translate-x-1/2
           transition-all duration-500
-          ${showControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}
+          ${showControls ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}
         `}
       >
-        <div className="bg-black/40 backdrop-blur-xl rounded-3xl p-6 border border-white/10">
-          {/* Mood selector */}
-          <div className="flex gap-2 mb-6">
-            {Object.keys(PALETTES).map((color) => (
+        <div 
+          className="rounded-3xl p-8 border border-white/10"
+          style={{ 
+            background: 'rgba(0,0,0,0.6)',
+            backdropFilter: 'blur(20px)',
+            boxShadow: `0 0 40px ${palette.glow}20`
+          }}
+        >
+          {/* Color palette selector */}
+          <div className="flex justify-center gap-3 mb-8">
+            {Object.entries(PALETTES).map(([name, colors]) => (
               <button
-                key={color}
-                onClick={() => setMood({ ...mood, color: color as keyof typeof PALETTES })}
+                key={name}
+                onClick={() => setMood({ ...mood, color: name as keyof typeof PALETTES })}
                 className={`
-                  w-10 h-10 rounded-full transition-all
-                  ${mood.color === color ? 'scale-110 ring-2 ring-white' : 'opacity-60 hover:opacity-100'}
+                  w-12 h-12 rounded-full transition-all duration-300
+                  ${mood.color === name ? 'scale-110 ring-2 ring-white' : 'opacity-50 hover:opacity-100'}
                 `}
-                style={{ background: PALETTES[color as keyof typeof PALETTES].primary }}
+                style={{ 
+                  background: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})`,
+                  boxShadow: mood.color === name ? `0 0 20px ${colors.glow}` : 'none'
+                }}
+                title={name}
               />
             ))}
           </div>
           
-          {/* Three organic sliders */}
-          <div className="space-y-4 w-64">
-            <div>
-              <label className="text-white/60 text-xs uppercase tracking-wider">Energy</label>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={mood.energy}
-                onChange={(e) => setMood({ ...mood, energy: parseFloat(e.target.value) })}
-                className="w-full h-2 bg-white/20 rounded-full appearance-none cursor-pointer"
-                style={{ accentColor: palette.primary }}
-              />
-            </div>
-            
-            <div>
-              <label className="text-white/60 text-xs uppercase tracking-wider">Complexity</label>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={mood.complexity}
-                onChange={(e) => setMood({ ...mood, complexity: parseFloat(e.target.value) })}
-                className="w-full h-2 bg-white/20 rounded-full appearance-none cursor-pointer"
-                style={{ accentColor: palette.secondary }}
-              />
-            </div>
-            
-            <div>
-              <label className="text-white/60 text-xs uppercase tracking-wider">Space</label>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={mood.space}
-                onChange={(e) => setMood({ ...mood, space: parseFloat(e.target.value) })}
-                className="w-full h-2 bg-white/20 rounded-full appearance-none cursor-pointer"
-                style={{ accentColor: palette.accent }}
-              />
-            </div>
+          {/* Three radial controls */}
+          <div className="flex gap-8">
+            <RadialControl
+              value={mood.intensity}
+              onChange={(v) => setMood({ ...mood, intensity: v })}
+              label="Intensity"
+              color={palette.primary}
+            />
+            <RadialControl
+              value={mood.density}
+              onChange={(v) => setMood({ ...mood, density: v })}
+              label="Density"
+              color={palette.secondary}
+            />
+            <RadialControl
+              value={mood.chaos}
+              onChange={(v) => setMood({ ...mood, chaos: v })}
+              label="Chaos"
+              color={palette.tertiary}
+            />
           </div>
         </div>
       </div>
       
-      {/* Title - subtle */}
-      <div className="absolute top-8 left-8 text-white/40">
-        <h1 className="text-2xl font-light tracking-widest">SONYA</h1>
-        <p className="text-xs opacity-60">Press SPACE to {isPlaying ? 'pause' : 'play'}</p>
+      {/* Title */}
+      <div className="absolute top-8 left-8">
+        <h1 
+          className="text-3xl font-light tracking-[0.3em]"
+          style={{ 
+            background: `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent'
+          }}
+        >
+          SONYA
+        </h1>
+        <p className="text-xs text-white/30 mt-1 tracking-widest">
+          SPACE TO {isPlaying ? 'PAUSE' : 'PLAY'}
+        </p>
+      </div>
+      
+      {/* Particle count indicator */}
+      <div className="absolute top-8 right-8 text-right">
+        <p className="text-xs text-white/20 tracking-widest">PARTICLES</p>
+        <p className="text-2xl font-mono text-white/40">
+          {particlesRef.current.length.toString().padStart(3, '0')}
+        </p>
       </div>
     </div>
   )
