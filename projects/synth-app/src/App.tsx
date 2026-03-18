@@ -80,6 +80,9 @@ function App() {
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
   const [activeControl, setActiveControl] = useState<string | null>(null)
+  const [isDragging, setIsDragging] = useState(false)
+  const [dragModulation, setDragModulation] = useState({ x: 0, y: 0, intensity: 0 })
+  
   const [mood, setMood] = useState<MoodParams>({
     intensity: 0.5,
     density: 0.5,
@@ -196,8 +199,41 @@ function App() {
     // Track mouse
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY }
+      
+      // Drag modulation
+      if (isDragging && audioContextRef.current) {
+        const centerX = canvas.width / 2
+        const centerY = canvas.height / 2
+        const dx = (e.clientX - centerX) / (canvas.width / 2)
+        const dy = (e.clientY - centerY) / (canvas.height / 2)
+        const distance = Math.sqrt(dx * dx + dy * dy)
+        
+        setDragModulation({
+          x: dx,
+          y: dy,
+          intensity: Math.min(distance, 1)
+        })
+        
+        // Modulate voices in real-time
+        voicesRef.current.forEach((v) => {
+          // X position = stereo panning
+          v.panner.pan.value = dx * mood.density
+          // Y position = filter cutoff or pitch
+          const pitchMod = 1 + dy * 0.5 * mood.chaos
+          v.osc.frequency.value *= pitchMod
+        })
+      }
     }
+    
+    const handleMouseDown = () => setIsDragging(true)
+    const handleMouseUp = () => {
+      setIsDragging(false)
+      setDragModulation({ x: 0, y: 0, intensity: 0 })
+    }
+    
     window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mousedown', handleMouseDown)
+    window.addEventListener('mouseup', handleMouseUp)
     
     const draw = () => {
       animationId = requestAnimationFrame(draw)
@@ -384,6 +420,28 @@ function App() {
           ctx.stroke()
         }
       }
+      
+      // Drag modulation indicator
+      if (isDragging) {
+        ctx.beginPath()
+        ctx.moveTo(width / 2, height / 2)
+        ctx.lineTo(
+          width / 2 + dragModulation.x * 100,
+          height / 2 + dragModulation.y * 100
+        )
+        ctx.strokeStyle = palette.primary + '60'
+        ctx.lineWidth = 2
+        ctx.setLineDash([5, 5])
+        ctx.stroke()
+        ctx.setLineDash([])
+        
+        // Modulation intensity ring
+        ctx.beginPath()
+        ctx.arc(width / 2, height / 2, 100 + dragModulation.intensity * 50, 0, Math.PI * 2)
+        ctx.strokeStyle = palette.glow + '40'
+        ctx.lineWidth = 3
+        ctx.stroke()
+      }
     }
     
     draw()
@@ -392,8 +450,10 @@ function App() {
       cancelAnimationFrame(animationId)
       window.removeEventListener('resize', resize)
       window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mousedown', handleMouseDown)
+      window.removeEventListener('mouseup', handleMouseUp)
     }
-  }, [mood, isPlaying, palette])
+  }, [mood, isPlaying, palette, isDragging])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -526,11 +586,14 @@ function App() {
             {isPlaying ? '⏸' : '▶'}
           </span>
         </div>
-        {/* Pulse ring */}
+        {/* Pulse ring - calmer */}
         {!isPlaying && (
           <div 
-            className="absolute inset-0 rounded-full animate-ping opacity-30"
-            style={{ background: palette.primary }}
+            className="absolute inset-0 rounded-full animate-pulse-slow opacity-20"
+            style={{ 
+              background: `radial-gradient(circle, ${palette.primary}40 0%, transparent 70%)`,
+              animationDuration: '3s'
+            }}
           />
         )}
       </button>
