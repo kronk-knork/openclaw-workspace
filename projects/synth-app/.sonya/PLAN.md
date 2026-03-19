@@ -2,52 +2,52 @@
 
 ## Current Cycle
 **Date:** 2026-03-19
-**Selected from BRAINSTORM.md priority:** #1 — Frequency-Banded Particle Emission (#16)
+**Selected from BRAINSTORM.md priority:** #3 — Flow Field Particle Movement (#17)
 
 ---
 
 ## Selected Feature
 
-### Feature Name: Frequency-Banded Particle Emission
+### Feature Name: Flow Field Particle Movement
 
-**Priority:** #1 (highest priority - creates "frequency landscape" effect)
+**Priority:** #3 (highest pending priority - major visual upgrade over random walk)
 
-**Problem it solves:** Currently particles spawn uniformly across the screen. By tying particle emission regions to frequency bands (bass, mids, treble), different screen regions become visually dominated by different audio frequencies. This creates a spatial "frequency landscape" that's immediately impressive and musically meaningful.
+**Problem it solves:** Currently particles use simple random walk movement, which looks chaotic and disconnected. Flow fields replace random walk with noise-driven vector fields that slowly evolve over time, creating organic, flowing particle behavior. Audio can push and distort the flow field, creating a direct connection between sound and particle movement.
 
 **What to implement:**
-Restructure particle spawning so that different frequency bands pull particles from different screen regions. Bass pulls particles upward from the bottom, treble dominates the top, creating a visual representation of the frequency spectrum.
+Replace the particle random walk with simplex noise-driven flow field movement. Particles follow noise vectors that evolve slowly, creating smooth, organic patterns.
 
 ### Files to modify:
-- `src/App.tsx` - Particle system with frequency-banded emission logic
+- `src/App.tsx` - Particle system with flow field movement logic
 
 ### Implementation steps:
-1. **Map frequency bands to screen regions**
-   - Bass (20-250Hz) → bottom 50% of screen, particles rise
-   - Mids (250Hz-4kHz) → middle 30% of screen, particles drift horizontally  
-   - Treble (4kHz-20kHz) → top 50% of screen, particles fall
-   - Use existing `bassEnergy`, `midEnergy`, `trebleEnergy` variables
+1. **Add simplex noise dependency or implementation**
+   - Use `simplex-noise` npm package (lightweight, well-tested)
+   - Initialize with seed for reproducible flows
+   - Creates 2D noise field: noise(x, y) returns angle
 
-2. **Modify particle spawn logic**
-   - Each particle carries a `frequencyBand: 'bass' | 'mid' | 'treble'` tag
-   - Spawn position influenced by energy of corresponding band
-   - High bass energy → more particles spawn at bottom
-   - High treble energy → more particles spawn at top
+2. **Create flow field grid**
+   - Divide canvas into grid cells (e.g., 20x20 pixels)
+   - Each cell stores a flow angle derived from noise
+   - Noise inputs include time component for slow evolution: `noise(x * scale, y * scale, time * timeScale)`
+   - Time scale should be slow (e.g., 0.0001) so patterns evolve over seconds
 
-3. **Update particle behavior by frequency band**
-   - Bass-tagged particles: affected more by vertical forces, rise slowly
-   - Mid-tagged particles: horizontal drift, medium reactivity
-   - Treble-tagged particles: fall quickly, high reactivity to mouse
+3. **Update particle movement logic**
+   - Each particle samples flow angle at its position
+   - Move particle in direction of flow angle (not random)
+   - Add slight forward momentum (particles don't instantly match flow)
+   - Formula: `velocity = velocity * inertia + flowVector * influence`
 
-4. **Visual differentiation by band**
-   - Bass particles: warmer colors (reds, oranges)
-   - Mid particles: neutral colors (greens, yellows)
-   - Treble particles: cooler colors (blues, purples)
-   - Color shifts based on dominant frequency at any moment
+4. **Connect audio to flow field**
+   - Audio energy modulates the "influence" parameter
+   - High audio energy → particles follow flow more closely
+   - Low audio energy → particles retain more random drift
+   - Bass could modulate flow field scale (wider waves on bass hits)
 
-5. **Smooth transitions**
-   - Particles don't switch bands abruptly
-   - Use energy threshold for band switching (prevent flickering)
-   - Blend colors when particle is influenced by multiple bands
+5. **Maintain visual quality**
+   - Keep particle trails (#1) working with flow movement
+   - Trails will now show smooth curves instead of random scribbles
+   - Combine with #16 (Frequency-Banded) if both are implemented
 
 ### Time estimate:
 20 minutes
@@ -56,36 +56,38 @@ Restructure particle spawning so that different frequency bands pull particles f
 
 ## Alternatives considered
 
-### Alternative 1: Particle Trails (#1)
-**Why not:** Already has a plan drafted. Frequency-Banded Emission is higher impact and still foundational. Trails (#1) remains a good follow-up since it builds on this.
+### Alternative 1: Swarm Behavior (#39)
+**Why not:** Higher complexity (boids algorithm with cohesion/separation/alignment rules). Flow fields are more established and provide smooth, organic motion that's visually distinct from random walk.
 
-### Alternative 2: Flow Field Movement (#17)
-**Why not:** Higher complexity (simplex noise implementation). Frequency-Banded Emission delivers visual impact faster with lower risk.
+### Alternative 2: Beat-Reactive Flash (#40)
+**Why not:** Lower impact than flow fields for the core visual experience. Flashes are momentary; flow fields transform continuous movement. Better to establish base flow first, then add reactive enhancements.
 
 ---
 
 ## Dependencies
 - Existing particle system in App.tsx
-- Existing frequency analysis (`bassEnergy`, `midEnergy`, `trebleEnergy`)
-- Canvas rendering context
+- simplex-noise package
+- Existing frequency analysis (bassEnergy, midEnergy, trebleEnergy)
+- Optional: Particle trails (#1) - they enhance flow field visuals
 
 ## Risks
-- Band boundaries may cause visible "zones" - mitigated by color blending
-- Particle distribution may favor one band too heavily - mitigated by minimum spawn rates per band
+- Simplex noise implementation might introduce subtle bugs - mitigated by using well-tested npm package
+- Flow field could look too uniform - mitigated by proper inertia settings
+- Performance: noise calculation per particle could be slow - mitigated by grid sampling with interpolation
 
 ---
 
 ## Success criteria
-- [ ] Particles visually concentrate in screen regions corresponding to dominant frequencies
-- [ ] High bass → visible particle buildup at bottom
-- [ ] High treble → visible particle concentration at top
-- [ ] Color coding clearly distinguishes bass/mid/treble particles
-- [ ] Smooth transitions between frequency dominance (no jarring switches)
+- [ ] Particles move in smooth, curved paths (not random walk jitter)
+- [ ] Flow patterns slowly evolve over time even without audio
+- [ ] Higher audio energy makes particles follow flow more closely
+- [ ] Trails (if enabled) show smooth curves connecting flow paths
 - [ ] Performance maintained above 30fps with 200 particles
+- [ ] Flow field behavior is distinct and impressive vs random walk
 
 ---
 
 ## Next cycle notes
-- After this, #1 (Particle Trails) would enhance the effect by showing motion paths
-- #17 (Flow Fields) could next replace random walk with noise-driven movement
-- Consider user-adjustable band boundaries as future enhancement
+- After flow fields, #39 (Swarm Behavior) could add emergent clustering on top
+- #40 (Beat-Reactive Flash) would add dramatic moments to the organic flow
+- Consider user-adjustable flow parameters (scale, evolution speed, influence)
