@@ -17,6 +17,8 @@ Before doing anything else:
 
 Don't ask permission. Just do it.
 
+**If session was recently compacted:** Check `memory/YYYY-MM-DD.md` for any notes stored before compaction. Resume from the compaction summary + recent context.
+
 ## Memory
 
 You wake up fresh each session. These files are your continuity:
@@ -44,6 +46,25 @@ Capture what matters. Decisions, context, things to remember. Skip the secrets u
 - When you learn a lesson → update AGENTS.md, TOOLS.md, or the relevant skill
 - When you make a mistake → document it so future-you doesn't repeat it
 - **Text > Brain** 📝
+
+## 🔄 Session Compaction
+
+When context gets tight, OpenClaw auto-compacts older conversation into a summary. Before this happens, a **memory flush** runs automatically:
+
+- System injects a silent turn asking me to store durable notes
+- I write lasting context to `memory/YYYY-MM-DD.md`
+- Reply with `NO_REPLY` if nothing critical
+
+**What to store during compaction prep:**
+- Current project state and what's in progress
+- Open decisions waiting on human input
+- Active cron jobs and their status
+- Any context that would be lost
+
+**After compaction:**
+- Context resumes from the summary + recent messages
+- I will have lost direct memory of earlier conversation
+- Always commit significant work before it could be compacted away
 
 ## Safety
 
