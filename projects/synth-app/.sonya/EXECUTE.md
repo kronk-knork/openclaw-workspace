@@ -2,98 +2,49 @@
 
 ## Current Implementation
 **Date:** 2026-03-19
-**Plan reference:** Frequency-Banded Particle Emission
+**Plan reference:** Flow Field Particle Movement (#17)
 
 ---
 
-## Feature Being Implemented: Frequency-Banded Particle Emission
+## Feature Being Implemented: Flow Field Particle Movement
 
 ### Progress
 
-- [x] Step 1: Map frequency bands to screen regions
-- [x] Step 2: Modify particle spawn logic with frequency band tagging
-- [x] Step 3: Update particle behavior by frequency band
-- [x] Step 4: Visual differentiation by band (color coding)
+- [x] Step 1: Add simplex-noise dependency
+- [x] Step 2: Create flow field noise generator with time evolution
+- [x] Step 3: Update particle movement logic to use flow field
+- [x] Step 4: Connect audio energy to flow influence modulation
 - [x] Step 5: Build succeeds
 - [x] Step 6: Committed changes
 
 ### Implementation Details
 
-**Frequency Band Mapping:**
-- Bass (20-250Hz) → bottom 30% of screen, particles rise upward
-- Mids (250Hz-4kHz) → middle 30% of screen, particles drift horizontally
-- Treble (4kHz-20kHz) → top 30% of screen, particles fall downward
+**Flow Field System:**
+- Uses `simplex-noise` package for 2D noise generation
+- Grid scale: 0.003 (larger = bigger flowing structures)
+- Time scale: 0.0001 (slow evolution, patterns change over seconds)
+- Noise output mapped to 360° flow angle
 
-**Color Coding:**
-- Bass particles: warm reds/oranges (hue 5-45)
-- Mid particles: greens/yellows (hue 60-120)
-- Treble particles: cool blues/purples (hue 200-280)
+**Particle Movement Changes:**
+- Random walk replaced with flow field following
+- Inertia factor: 0.92 (particles blend velocity with flow force)
+- Chaos parameter reduced to 0.15 (small perturbations on top of flow)
+- Flow force magnitude: 0.15 * audioInfluence
 
-**Band-Specific Behavior:**
-- Bass: vertical rise force, less horizontal friction, larger particles
-- Mids: sinusoidal horizontal drift, medium mouse reactivity
-- Treble: fall downward, 1.5x mouse reactivity
+**Audio-Flow Connection:**
+- `audioInfluence = 0.3 + avgAudioEnergy * 0.7`
+- High audio energy → particles follow flow more closely
+- Low audio energy → more random drift remains
+- Creates direct connection between sound and particle behavior
+
+### Files Modified
+- `src/App.tsx` - Added simplex-noise import, flowFieldRef, flow field logic
 
 ### Notes:
-- Particles spawn weighted by dominant frequency band energy
-- Band-specific hue used for both particle and trail rendering
-- Build: 158KB JS (was 155KB), 13KB CSS
-
----
-
-## Code Changes
-
-### Files modified:
-- `src/App.tsx`
-
-### Key changes:
-
-```typescript
-// 1. Added frequencyBand type and fields to Particle interface
-type FrequencyBand = 'bass' | 'mid' | 'treble'
-interface Particle {
-  ...
-  frequencyBand: FrequencyBand
-  bandHue: number  // Band-specific hue override
-}
-
-// 2. Split frequencies into three bands
-const bassEnd = Math.floor(audioData.length * 0.1)
-const midEnd = Math.floor(audioData.length * 0.5)
-bassEnergy = audioData.slice(0, bassEnd).reduce(...) / bassEnd / 255
-midEnergy = audioData.slice(bassEnd, midEnd).reduce(...) / (midEnd - bassEnd) / 255
-trebleEnergy = audioData.slice(midEnd).reduce(...) / (audioData.length - midEnd) / 255
-
-// 3. Spawn particles in band-specific regions
-if (rand < bassChance) {
-  // Bass: bottom 30%, rise upward, warm colors
-  spawnX = width * 0.2 + Math.random() * width * 0.6
-  spawnY = height * 0.7 + Math.random() * height * 0.3
-  bandHue = Math.random() * 40 + 5  // reds/oranges
-} else if (rand < bassChance + midChance) {
-  // Mids: middle 30%, horizontal drift, neutral colors
-  spawnY = height * 0.35 + Math.random() * height * 0.3
-  bandHue = Math.random() * 60 + 60  // greens/yellows
-} else {
-  // Treble: top 30%, fall, cool colors
-  spawnY = Math.random() * height * 0.3
-  bandHue = Math.random() * 80 + 200  // blues/purples
-}
-
-// 4. Band-specific movement behavior
-if (p.frequencyBand === 'bass') {
-  p.vy -= 0.1 * (1 + bassEnergy * 2)  // Rise
-  p.vx *= 0.98
-} else if (p.frequencyBand === 'mid') {
-  p.vx += Math.sin(time * 2 + i) * 0.2 * (1 + midEnergy)  // Drift
-} else {
-  p.vy += 0.05 * (1 + trebleEnergy)  // Fall
-}
-
-// 5. Band-specific mouse reactivity (treble = 1.5x)
-const mouseReactivity = p.frequencyBand === 'treble' ? 1.5 : 
-                        p.frequencyBand === 'mid' ? 1.0 : 0.7
-```
+- Flow field creates smooth, organic particle paths
+- Trails now show curved flow patterns instead of random scribbles
+- Build: 159KB JS (was 158KB), 13KB CSS
+- Commit: `f6f11b4`
 
 ---
 
@@ -112,9 +63,9 @@ const mouseReactivity = p.frequencyBand === 'treble' ? 1.5 :
 
 ## Commits
 
-- `807cbd4` - Frequency-Banded Particle Emission
+- `f6f11b4` - Flow Field Particle Movement
 
 ---
 
 ## Time spent:
- 15 minutes
+  15 minutes

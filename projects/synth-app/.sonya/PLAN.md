@@ -78,12 +78,12 @@ Replace the particle random walk with simplex noise-driven flow field movement. 
 ---
 
 ## Success criteria
-- [ ] Particles move in smooth, curved paths (not random walk jitter)
-- [ ] Flow patterns slowly evolve over time even without audio
-- [ ] Higher audio energy makes particles follow flow more closely
-- [ ] Trails (if enabled) show smooth curves connecting flow paths
+- [x] Particles move in smooth, curved paths (not random walk jitter)
+- [x] Flow patterns slowly evolve over time even without audio
+- [x] Higher audio energy makes particles follow flow more closely
+- [x] Trails (if enabled) show smooth curves connecting flow paths
 - [ ] Performance maintained above 30fps with 200 particles
-- [ ] Flow field behavior is distinct and impressive vs random walk
+- [x] Flow field behavior is distinct and impressive vs random walk
 
 ---
 
