@@ -2,87 +2,97 @@
 
 ## Current Implementation
 **Date:** 2026-03-19
-**Plan reference:** Particle Trails / Motion Blur
+**Plan reference:** Frequency-Banded Particle Emission
 
 ---
 
-## Feature Being Implemented: Particle Trails / Motion Blur
+## Feature Being Implemented: Frequency-Banded Particle Emission
 
 ### Progress
 
-- [x] Step 1: Add position history array to Particle type
-- [x] Step 2: Update particle update logic to store history before moving
-- [x] Step 3: Add trail rendering in drawParticles
-- [x] Step 4: Build succeeds
-- [x] Step 5: Committed changes
+- [x] Step 1: Map frequency bands to screen regions
+- [x] Step 2: Modify particle spawn logic with frequency band tagging
+- [x] Step 3: Update particle behavior by frequency band
+- [x] Step 4: Visual differentiation by band (color coding)
+- [x] Step 5: Build succeeds
+- [x] Step 6: Committed changes
 
-### Notes (update as you go):
-- Implemented circular buffer with max 10 history positions
-- Trails use `globalCompositeOperation: 'lighter'` for glow blending
-- Alpha fades from 0 to 0.4 based on position in history
-- Trail point sizes scale from 30% to 100% of particle size
-- Performance: using save/restore for composite operation only when needed
+### Implementation Details
+
+**Frequency Band Mapping:**
+- Bass (20-250Hz) → bottom 30% of screen, particles rise upward
+- Mids (250Hz-4kHz) → middle 30% of screen, particles drift horizontally
+- Treble (4kHz-20kHz) → top 30% of screen, particles fall downward
+
+**Color Coding:**
+- Bass particles: warm reds/oranges (hue 5-45)
+- Mid particles: greens/yellows (hue 60-120)
+- Treble particles: cool blues/purples (hue 200-280)
+
+**Band-Specific Behavior:**
+- Bass: vertical rise force, less horizontal friction, larger particles
+- Mids: sinusoidal horizontal drift, medium mouse reactivity
+- Treble: fall downward, 1.5x mouse reactivity
+
+### Notes:
+- Particles spawn weighted by dominant frequency band energy
+- Band-specific hue used for both particle and trail rendering
+- Build: 158KB JS (was 155KB), 13KB CSS
 
 ---
 
 ## Code Changes
 
-### Files created:
-- None
-
 ### Files modified:
 - `src/App.tsx`
 
-### Key code snippets:
+### Key changes:
 
 ```typescript
-// 1. Added history field to Particle interface
+// 1. Added frequencyBand type and fields to Particle interface
+type FrequencyBand = 'bass' | 'mid' | 'treble'
 interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  size: number
-  hue: number
-  life: number
-  maxLife: number
-  connections: number[]
-  history: { x: number; y: number }[]  // NEW
-}
-
-// 2. Initialize history in particle factory
-particlesRef.current.push({
   ...
-  connections: [],
-  history: []  // NEW
-})
-
-// 3. Store position before moving (in update loop)
-const maxHistoryLength = 10
-...
-p.history.push({ x: p.x, y: p.y })
-if (p.history.length > maxHistoryLength) {
-  p.history.shift()
+  frequencyBand: FrequencyBand
+  bandHue: number  // Band-specific hue override
 }
 
-// 4. Trail rendering (before main particle)
-if (p.history.length > 1) {
-  ctx.save()
-  ctx.globalCompositeOperation = 'lighter'
-  for (let h = 0; h < p.history.length; h++) {
-    const histPoint = p.history[h]
-    const trailAlpha = (h / p.history.length) * 0.4 * p.life
-    const trailSize = p.size * p.life * (0.3 + (h / p.history.length) * 0.7)
-    
-    ctx.beginPath()
-    ctx.arc(histPoint.x, histPoint.y, trailSize, 0, Math.PI * 2)
-    ctx.fillStyle = `hsla(${p.hue}, 80%, 60%, ${trailAlpha})`
-    ctx.shadowBlur = 10
-    ctx.shadowColor = palette.glow
-    ctx.fill()
-  }
-  ctx.restore()
+// 2. Split frequencies into three bands
+const bassEnd = Math.floor(audioData.length * 0.1)
+const midEnd = Math.floor(audioData.length * 0.5)
+bassEnergy = audioData.slice(0, bassEnd).reduce(...) / bassEnd / 255
+midEnergy = audioData.slice(bassEnd, midEnd).reduce(...) / (midEnd - bassEnd) / 255
+trebleEnergy = audioData.slice(midEnd).reduce(...) / (audioData.length - midEnd) / 255
+
+// 3. Spawn particles in band-specific regions
+if (rand < bassChance) {
+  // Bass: bottom 30%, rise upward, warm colors
+  spawnX = width * 0.2 + Math.random() * width * 0.6
+  spawnY = height * 0.7 + Math.random() * height * 0.3
+  bandHue = Math.random() * 40 + 5  // reds/oranges
+} else if (rand < bassChance + midChance) {
+  // Mids: middle 30%, horizontal drift, neutral colors
+  spawnY = height * 0.35 + Math.random() * height * 0.3
+  bandHue = Math.random() * 60 + 60  // greens/yellows
+} else {
+  // Treble: top 30%, fall, cool colors
+  spawnY = Math.random() * height * 0.3
+  bandHue = Math.random() * 80 + 200  // blues/purples
 }
+
+// 4. Band-specific movement behavior
+if (p.frequencyBand === 'bass') {
+  p.vy -= 0.1 * (1 + bassEnergy * 2)  // Rise
+  p.vx *= 0.98
+} else if (p.frequencyBand === 'mid') {
+  p.vx += Math.sin(time * 2 + i) * 0.2 * (1 + midEnergy)  // Drift
+} else {
+  p.vy += 0.05 * (1 + trebleEnergy)  // Fall
+}
+
+// 5. Band-specific mouse reactivity (treble = 1.5x)
+const mouseReactivity = p.frequencyBand === 'treble' ? 1.5 : 
+                        p.frequencyBand === 'mid' ? 1.0 : 0.7
 ```
 
 ---
@@ -90,9 +100,9 @@ if (p.history.length > 1) {
 ## Testing Checklist
 
 - [x] Build succeeds
-- [ ] Feature works as described (visual verification needed)
+- [ ] Visual verification (needs human review)
 - [ ] No console errors
-- [ ] Performance acceptable
+- [ ] Performance acceptable (200 particles)
 
 ## Issues Encountered
 
@@ -102,13 +112,9 @@ if (p.history.length > 1) {
 
 ## Commits
 
-- `git add -A && git commit -m "Add particle trails/motion blur with position history
-
-Implements circular buffer storing 10 positions per particle. Trails use
-lighter composite mode with fading alpha (0-0.4) and scaled sizes. Foundation
-for flow fields and frequency-banded emission."`
+- `807cbd4` - Frequency-Banded Particle Emission
 
 ---
 
 ## Time spent:
- 10 minutes
+ 15 minutes
