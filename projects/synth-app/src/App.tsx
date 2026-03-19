@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { createNoise2D } from 'simplex-noise'
 import './App.css'
 
 // Rich color palettes with gradients
@@ -88,6 +89,7 @@ function App() {
   const particlesRef = useRef<Particle[]>([])
   const timeRef = useRef(0)
   const mouseRef = useRef({ x: 0, y: 0, isDown: false })
+  const flowFieldRef = useRef<{ noise2D: ReturnType<typeof createNoise2D>; scale: number; timeScale: number } | null>(null)
   
   const [isPlaying, setIsPlaying] = useState(false)
   const [showControls, setShowControls] = useState(false)
@@ -351,6 +353,16 @@ function App() {
       const width = canvas.width
       const height = canvas.height
       
+      // Initialize flow field noise if not exists
+      if (!flowFieldRef.current) {
+        flowFieldRef.current = {
+          noise2D: createNoise2D(),
+          scale: 0.003,  // Grid cell size (larger = bigger flowing structures)
+          timeScale: 0.0001  // Slow evolution speed
+        }
+      }
+      const flowField = flowFieldRef.current
+      
       // Get audio data
       let audioData: any = null
       let avgVolume = 0
@@ -476,11 +488,28 @@ function App() {
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]
         
-        // Movement with chaos
-        p.vx += (Math.random() - 0.5) * mood.chaos * 0.5
-        p.vy += (Math.random() - 0.5) * mood.chaos * 0.5
-        p.vx *= 0.99
-        p.vy *= 0.99
+        // Flow field movement - replaces random walk
+        const flowAngle = flowField.noise2D(
+          p.x * flowField.scale, 
+          p.y * flowField.scale + time * flowField.timeScale
+        ) * Math.PI * 2  // Map noise to full 360°
+        
+        // Audio energy modulates flow field influence
+        // High audio = particles follow flow more closely
+        // Low audio = more random drift remains
+        const audioInfluence = 0.3 + (bassEnergy + midEnergy + trebleEnergy) / 3 * 0.7
+        
+        // Apply flow force with inertia (particles don't instantly match flow)
+        const flowForceX = Math.cos(flowAngle) * 0.15 * audioInfluence
+        const flowForceY = Math.sin(flowAngle) * 0.15 * audioInfluence
+        
+        // Blend flow with existing velocity (inertia)
+        p.vx = p.vx * 0.92 + flowForceX
+        p.vy = p.vy * 0.92 + flowForceY
+        
+        // Reduced chaos (only for small perturbations now)
+        p.vx += (Math.random() - 0.5) * mood.chaos * 0.15
+        p.vy += (Math.random() - 0.5) * mood.chaos * 0.15
         
         // Band-specific behavior
         
