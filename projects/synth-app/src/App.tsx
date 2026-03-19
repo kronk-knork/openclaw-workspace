@@ -52,6 +52,8 @@ interface MoodParams {
   }
 }
 
+type FrequencyBand = 'bass' | 'mid' | 'treble'
+
 interface Particle {
   x: number
   y: number
@@ -63,6 +65,8 @@ interface Particle {
   maxLife: number
   connections: number[]
   history: { x: number; y: number }[]
+  frequencyBand: FrequencyBand
+  bandHue: number  // Band-specific hue override
 }
 
 interface Voice {
@@ -351,17 +355,19 @@ function App() {
       let audioData: any = null
       let avgVolume = 0
       let bassEnergy = 0
+      let midEnergy = 0
       let trebleEnergy = 0
       if (analyserRef.current && isPlaying) {
         audioData = new Uint8Array(analyserRef.current.frequencyBinCount)
         analyserRef.current.getByteFrequencyData(audioData)
         avgVolume = audioData.reduce((a: number, b: number) => a + b, 0) / audioData.length / 255
         
-        // Split frequencies
+        // Split frequencies into three bands
         const bassEnd = Math.floor(audioData.length * 0.1)
-        const trebleStart = Math.floor(audioData.length * 0.5)
+        const midEnd = Math.floor(audioData.length * 0.5)
         bassEnergy = audioData.slice(0, bassEnd).reduce((a: number, b: number) => a + b, 0) / bassEnd / 255
-        trebleEnergy = audioData.slice(trebleStart).reduce((a: number, b: number) => a + b, 0) / (audioData.length - trebleStart) / 255
+        midEnergy = audioData.slice(bassEnd, midEnd).reduce((a: number, b: number) => a + b, 0) / (midEnd - bassEnd) / 255
+        trebleEnergy = audioData.slice(midEnd).reduce((a: number, b: number) => a + b, 0) / (audioData.length - midEnd) / 255
       }
       
       // Simple static background - no flashing
@@ -403,20 +409,64 @@ function App() {
       const targetParticles = Math.floor(30 + mood.density * 100)
       const spawnRate = 0.05 + avgVolume * mood.intensity * 0.5
       if (particlesRef.current.length < targetParticles && Math.random() < spawnRate) {
-        const angle = Math.random() * Math.PI * 2
-        const dist = Math.random() * Math.min(width, height) * 0.4
-        const sizeBoost = bassEnergy * 15 // Bass makes bigger particles
+        // Determine dominant frequency band for this spawn
+        const totalEnergy = bassEnergy + midEnergy + trebleEnergy || 1
+        const bassChance = bassEnergy / totalEnergy
+        const midChance = midEnergy / totalEnergy
+        
+        let frequencyBand: FrequencyBand
+        let spawnX: number
+        let spawnY: number
+        let vxBase: number
+        let vyBase: number
+        let bandHue: number
+        
+        const rand = Math.random()
+        if (rand < bassChance) {
+          // Bass: bottom region, particles rise
+          frequencyBand = 'bass'
+          spawnX = width * 0.2 + Math.random() * width * 0.6
+          spawnY = height * 0.7 + Math.random() * height * 0.3  // Bottom 30%
+          vxBase = (Math.random() - 0.5) * 2
+          vyBase = -1 - Math.random() * 2  // Rise upward
+          bandHue = Math.random() * 40 + 5  // Warm reds/oranges (5-45)
+        } else if (rand < bassChance + midChance) {
+          // Mids: middle region, horizontal drift
+          frequencyBand = 'mid'
+          spawnX = Math.random() < 0.5 
+            ? Math.random() * width * 0.2  // Left side
+            : width * 0.8 + Math.random() * width * 0.2  // Right side
+          spawnY = height * 0.35 + Math.random() * height * 0.3  // Middle 30%
+          vxBase = (Math.random() - 0.5) * 4  // Horizontal drift
+          vyBase = (Math.random() - 0.5) * 2
+          bandHue = Math.random() * 60 + 60  // Greens/yellows (60-120)
+        } else {
+          // Treble: top region, particles fall
+          frequencyBand = 'treble'
+          spawnX = width * 0.2 + Math.random() * width * 0.6
+          spawnY = Math.random() * height * 0.3  // Top 30%
+          vxBase = (Math.random() - 0.5) * 2
+          vyBase = 1 + Math.random() * 2  // Fall downward
+          bandHue = Math.random() * 80 + 200  // Cool blues/purples (200-280)
+        }
+        
+        // Energy influences spawn rate per band
+        const bandEnergy = frequencyBand === 'bass' ? bassEnergy : frequencyBand === 'mid' ? midEnergy : trebleEnergy
+        const sizeBoost = bandEnergy * 15 + bassEnergy * 10  // Bass adds size too
+        
         particlesRef.current.push({
-          x: width / 2 + Math.cos(angle) * dist,
-          y: height / 2 + Math.sin(angle) * dist,
-          vx: (Math.random() - 0.5) * 3 * (1 + trebleEnergy),
-          vy: (Math.random() - 0.5) * 3 * (1 + trebleEnergy),
+          x: spawnX,
+          y: spawnY,
+          vx: vxBase * (1 + trebleEnergy),
+          vy: vyBase * (1 + trebleEnergy),
           size: 3 + Math.random() * 8 + sizeBoost,
-          hue: Math.random() * 60 + (mood.color === 'nebula' ? 300 : mood.color === 'aurora' ? 150 : mood.color === 'ember' ? 10 : 200),
+          hue: bandHue,
           life: 1,
           maxLife: 100 + Math.random() * 150 * (1 + avgVolume),
           connections: [],
-          history: []
+          history: [],
+          frequencyBand,
+          bandHue
         })
       }
       
@@ -432,6 +482,21 @@ function App() {
         p.vx *= 0.99
         p.vy *= 0.99
         
+        // Band-specific behavior
+        
+        if (p.frequencyBand === 'bass') {
+          // Bass particles: rise upward, affected by bass
+          p.vy -= 0.1 * (1 + bassEnergy * 2)
+          p.vx *= 0.98  // Less horizontal friction
+        } else if (p.frequencyBand === 'mid') {
+          // Mid particles: horizontal drift, respond to mids
+          p.vx += Math.sin(time * 2 + i) * 0.2 * (1 + midEnergy)
+          p.vy += Math.cos(time * 2 + i) * 0.1
+        } else {
+          // Treble particles: fall, high mouse reactivity
+          p.vy += 0.05 * (1 + trebleEnergy)
+        }
+        
         // Store position history before moving
         p.history.push({ x: p.x, y: p.y })
         if (p.history.length > maxHistoryLength) {
@@ -443,6 +508,8 @@ function App() {
         p.life -= 1 / p.maxLife
         
         // Mouse interaction - repel normally, attract on drag
+        // Treble particles are more reactive to mouse
+        const mouseReactivity = p.frequencyBand === 'treble' ? 1.5 : p.frequencyBand === 'mid' ? 1.0 : 0.7
         const dx = p.x - mouseRef.current.x
         const dy = p.y - mouseRef.current.y
         const dist = Math.sqrt(dx * dx + dy * dy)
@@ -451,8 +518,8 @@ function App() {
         if (dist < interactionDist) {
           const force = mouseRef.current.isDown ? 0.8 : 0.3
           const direction = mouseRef.current.isDown ? -1 : 1 // -1 = attract, 1 = repel
-          p.vx += (dx / dist) * force * direction
-          p.vy += (dy / dist) * force * direction
+          p.vx += (dx / dist) * force * direction * mouseReactivity
+          p.vy += (dy / dist) * force * direction * mouseReactivity
         }
         
         if (p.life <= 0 || p.x < -50 || p.x > width + 50 || p.y < -50 || p.y > height + 50) {
@@ -460,7 +527,7 @@ function App() {
           continue
         }
         
-        // Draw particle trail
+        // Draw particle trail with band-specific hue
         if (p.history.length > 1) {
           ctx.save()
           ctx.globalCompositeOperation = 'lighter'
@@ -471,7 +538,7 @@ function App() {
             
             ctx.beginPath()
             ctx.arc(histPoint.x, histPoint.y, trailSize, 0, Math.PI * 2)
-            ctx.fillStyle = `hsla(${p.hue}, 80%, 60%, ${trailAlpha})`
+            ctx.fillStyle = `hsla(${p.bandHue}, 80%, 60%, ${trailAlpha})`
             ctx.shadowBlur = 10
             ctx.shadowColor = palette.glow
             ctx.fill()
@@ -479,11 +546,11 @@ function App() {
           ctx.restore()
         }
         
-        // Draw particle
+        // Draw particle with band-specific hue
         const alpha = p.life * 0.8
         ctx.beginPath()
         ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2)
-        ctx.fillStyle = `hsla(${p.hue}, 80%, 60%, ${alpha})`
+        ctx.fillStyle = `hsla(${p.bandHue}, 80%, 60%, ${alpha})`
         ctx.shadowBlur = 20 * p.life
         ctx.shadowColor = palette.glow
         ctx.fill()
