@@ -1,35 +1,37 @@
 {
   "last_run": {
-    "run_id": "run_1773806439347",
-    "created_at": "2026-03-18T04:00:39.374Z",
-    "parent_event_id": "evt_1773743022943",
+    "run_id": "run_1773892844672",
+    "created_at": "2026-03-19T04:00:44.727Z",
+    "parent_event_id": null,
     "selected_gene_id": null,
     "selected_capsule_id": null,
     "selector": {
       "selected": null,
       "reason": [
         "no matching gene found; new gene may be required",
-        "signals: repeated_tool_usage:exec",
-        "memory_graph: memory_prefer:gene_gep_repair_from_errors | gene_prior:0.333",
-        "drift_intensity: 0.577"
+        "signals: memory_missing, user_missing",
+        "memory_graph: memory_prefer:gene_gep_repair_from_errors | gene_prior:0.328",
+        "drift_intensity: 0.707"
       ],
       "alternatives": []
     },
     "signals": [
-      "repeated_tool_usage:exec"
+      "memory_missing",
+      "user_missing"
     ],
     "mutation": {
       "type": "Mutation",
-      "id": "mut_1773806439340",
+      "id": "mut_1773892844667",
       "category": "optimize",
       "trigger_signals": [
-        "repeated_tool_usage:exec"
+        "memory_missing",
+        "user_missing"
       ],
       "target": "behavior:protocol",
       "expected_effect": "improve success rate and reduce repeated operational cost",
       "risk_level": "low"
     },
-    "mutation_id": "mut_1773806439340",
+    "mutation_id": "mut_1773892844667",
     "personality_state": {
       "type": "PersonalityState",
       "rigor": 0.7,
@@ -47,8 +49,19 @@
     "reused_asset_id": null,
     "reused_source_node": null,
     "reused_chain_id": null,
-    "baseline_untracked": [],
-    "baseline_git_head": "018d008c62e8f5147c371128cb8b24397705361d",
+    "baseline_untracked": [
+      "assets/gep/candidates.jsonl",
+      "assets/gep/capsules.json",
+      "assets/gep/events.jsonl",
+      "assets/gep/failed_capsules.json",
+      "assets/gep/genes.json",
+      "assets/gep/genes.jsonl",
+      "memory/2026-03-19-sonya-context.md",
+      "memory/evolution/reflection_log.jsonl",
+      "memory/skills_list_cache.json",
+      "scripts/sonya-evolve.sh"
+    ],
+    "baseline_git_head": "aa11b6c20f5bf05de33accda17d61059fb68a0bd",
     "blast_radius_estimate": {
       "files": 12,
       "lines": 960
@@ -62,13 +75,13 @@
     "hub_lessons": []
   },
   "last_solidify": {
-    "run_id": "run_1773742750447",
-    "at": "2026-03-17T10:23:42.943Z",
-    "event_id": "evt_1773743022943",
-    "capsule_id": "capsule_1770477654236",
+    "run_id": "run_1773892844672",
+    "at": "2026-03-19T04:00:53.685Z",
+    "event_id": "evt_1773892853685",
+    "capsule_id": null,
     "outcome": {
-      "status": "success",
-      "score": 0.85
+      "status": "failed",
+      "score": 0.2
     }
   }
 }

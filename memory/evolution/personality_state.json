@@ -11,10 +11,10 @@
   "stats": {
     "rigor=0.7|creativity=0.3|verbosity=0.3|risk_tolerance=0.4|obedience=0.9": {
       "success": 2,
-      "fail": 0,
-      "avg_score": 0.85,
-      "n": 2,
-      "updated_at": "2026-03-17T10:23:42.986Z"
+      "fail": 1,
+      "avg_score": 0.6333333333333333,
+      "n": 3,
+      "updated_at": "2026-03-19T04:00:54.044Z"
     }
   },
   "history": [
@@ -31,7 +31,14 @@
       "outcome": "success",
       "score": 0.85,
       "notes": "event:evt_1773743022943"
+    },
+    {
+      "at": "2026-03-19T04:00:54.044Z",
+      "key": "rigor=0.7|creativity=0.3|verbosity=0.3|risk_tolerance=0.4|obedience=0.9",
+      "outcome": "failed",
+      "score": 0.2,
+      "notes": "event:evt_1773892853685"
     }
   ],
-  "updated_at": "2026-03-18T04:00:39.338Z"
+  "updated_at": "2026-03-19T04:00:54.044Z"
 }

@@ -607,17 +607,23 @@ function App() {
     }
   }, [])
 
-  // Keyboard shortcut
+  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault()
         togglePlay()
+      } else if (e.key === '1') {
+        setMood(prev => ({ ...prev, layers: { ...prev.layers, drone: !prev.layers.drone } }))
+      } else if (e.key === '2') {
+        setMood(prev => ({ ...prev, layers: { ...prev.layers, melodic: !prev.layers.melodic } }))
+      } else if (e.key === '3') {
+        setMood(prev => ({ ...prev, layers: { ...prev.layers, rhythmic: !prev.layers.rhythmic } }))
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [togglePlay])
+  }, [togglePlay, setMood])
 
   return (
     <div 
@@ -714,7 +720,10 @@ function App() {
             
             {/* Layer toggles */}
             <div className="space-y-2">
-              <label className="text-white/40 text-xs uppercase tracking-wider">Layers</label>
+              <div className="flex justify-between items-center">
+                <label className="text-white/40 text-xs uppercase tracking-wider">Layers</label>
+                <span className="text-white/20 text-[10px]">1 2 3</span>
+              </div>
               <div className="space-y-1">
                 {(['drone', 'melodic', 'rhythmic'] as const).map((layer) => (
                   <button
