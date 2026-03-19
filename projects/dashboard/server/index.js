@@ -64,6 +64,10 @@ app.use('/api/memory', memoryRoutes)
 const systemRoutes = require('./routes/system')
 app.use('/api/system', systemRoutes)
 
+// Timeline routes
+const timelineRoutes = require('./routes/timeline')
+app.use('/api/timeline', timelineRoutes)
+
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })

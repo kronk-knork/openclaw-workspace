@@ -3,6 +3,7 @@ import ProjectsView from './components/ProjectsView'
 import EvolverView from './components/EvolverView'
 import MemoryView from './components/MemoryView'
 import SystemView from './components/SystemView'
+import TimelineView from './components/TimelineView'
 
 function App() {
   const [activeTab, setActiveTab] = useState('projects')
@@ -33,6 +34,7 @@ function App() {
         <nav className="px-4">
           {[
             { id: 'projects', label: 'Projects', icon: '📁' },
+            { id: 'timeline', label: 'Timeline', icon: '📅' },
             { id: 'evolver', label: 'Evolver', icon: '🧬' },
             { id: 'memory', label: 'Memory', icon: '🧠' },
             { id: 'system', label: 'System', icon: '⚙️' },
@@ -56,6 +58,7 @@ function App() {
       {/* Main Content */}
       <div className="ml-64 p-8">
         {activeTab === 'projects' && <ProjectsView projects={projects} loading={loading} />}
+        {activeTab === 'timeline' && <TimelineView />}
         {activeTab === 'evolver' && <EvolverView />}
         {activeTab === 'memory' && <MemoryView />}
         {activeTab === 'system' && <SystemView />}
