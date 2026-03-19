@@ -2,6 +2,54 @@
 
 All notable changes to the project are documented here.
 
+## [Analysis 2026-03-19 23:00] - Overnight Review #1
+
+### Code Analysis Summary
+
+**Architecture:** React 18 + Vite + TypeScript + Canvas 2D + Web Audio API
+
+**Audio System (Solid)**
+- 3-layer architecture with independent toggles
+- Each layer has: oscillators, filters, LFOs, stereo panning, amplitude envelopes
+- Real-time frequency analysis (fftSize: 512)
+- Mouse drag modulates pitch (dy) and pan (dx)
+- Proper AudioContext cleanup on unmount
+
+**Particle System (Issues Found)**
+- Particle interface has `history: {x,y}[]` for trails
+- Trail rendering code exists but **broken**:
+  - Uses `globalCompositeOperation = 'lighter'` which doesn't work correctly with semi-transparent fills
+  - Trail alpha calculation results in near-invisible trails
+  - Trail drawing loop has incorrect size calculations
+- Frequency-band spawning: bass (bottom/rise), mid (middle/drift), treble (top/fall) - **works correctly**
+- Mouse interaction: repel (default), attract (while dragging) - **works correctly**
+
+**UI/Controls (Solid)**
+- Hover-expand toolbar with 40px trigger zone
+- 5 color palettes with proper CSS variable mapping
+- 3 sliders with glow styling
+- Play button visible only when paused
+- Keyboard shortcuts: Space (play), 1/2/3 (layers)
+
+**Bug: createVoices re-creation race condition**
+- 150ms timeout on mood change triggers voice recreation
+- No cancellation of previous timeout = potential double-create
+- Could cause audio glitches when sliders moved rapidly
+
+**Missing Features (from Dream Big)**
+- [ ] Particle trails/motion blur - code exists but BROKEN
+- [ ] Motion blur post-processing - NOT implemented
+- [ ] Frequency-based color shifting - basic hue offset only
+- [ ] Preset save/load - NOT implemented
+- [ ] Visual shaders - Canvas 2D only (no WebGL)
+- [ ] Background noise texture - NOT implemented
+
+### Priority Fixes
+
+1. **Fix particle trail rendering** - current code draws trails but they're nearly invisible
+2. **Add motion blur** - could use multiple canvas passes or trail effect fix
+3. **Debounce createVoices** - cancel previous timeout before creating new one
+
 ## [Analysis 2026-03-19 22:00] - Evening Review
 
 ### New Findings

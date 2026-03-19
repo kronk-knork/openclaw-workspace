@@ -245,37 +245,38 @@
 
 ---
 
-## 🎯 Top 5 Priorities (Updated 2026-03-19)
+## 🎯 Top 5 Priorities (Updated 2026-03-19 Late Night)
 
-### Priority 1: Frequency-Banded Particle Emission (#16)
-- Creates "frequency landscape" where different frequency bands dominate different screen regions
-- Builds on existing audio analysis and particle system
-- Visually striking, immediately impressive
-- Risk: Low (uses existing systems)
-
-### Priority 2: Preset Morphing Transitions (#28)
-- Makes the preset system feel premium
-- Smooth interpolation between any two presets
-- Enables live "mixing" of presets
-- Risk: Low (localStorage already exists, just add interpolation)
-
-### Priority 3: Flow Field Particle Movement (#17)
+### Priority 1: Flow Field Particle Movement (#17)
 - Major visual upgrade over random walk
 - Creates organic, flowing particle behavior
 - Audio can push/distort the flow field
+- Builds on the new particle trail system
 - Risk: Medium (simplex noise implementation)
 
-### Priority 4: ADSR Envelope Controls (#24)
-- Transforms simple oscillators into expressive instruments
-- Major audio quality improvement
-- Attack/decay on particle spawning tied to envelope
-- Risk: Medium (new audio concept to implement)
+### Priority 2: Beat-Reactive Visual Effects (#40 + #72)
+- Flash + radial burst on detected beats
+- Creates "heartbeat" feel to visuals
+- High impact, low risk
+- Risk: Low (uses existing audio analysis)
 
-### Priority 5: Adaptive Quality System (#35)
-- Solves "works on my machine" problems
-- Automatic quality adjustment based on frame rate
-- Users get best experience without configuration
-- Risk: Low (just monitoring and adjusting existing values)
+### Priority 3: Velocity Color Mapping (#68)
+- Maps particle speed to color
+- Fast = warm/bright, slow = cool/dim
+- Instant visual improvement
+- Risk: Low (simple mapping)
+
+### Priority 4: Sidechain Compression (#74)
+- Classic pumping effect on drone
+- Transforms static drone into dynamic
+- Professional audio quality upgrade
+- Risk: Low (standard technique)
+
+### Priority 5: Chord Mode (#77)
+- Makes the melodic layer actually musical
+- Plays chord tones instead of random notes
+- Major usability improvement
+- Risk: Medium (new music theory component)
 
 ---
 
@@ -504,18 +505,189 @@
 
 ## 📋 Consolidated Priority List
 
-| # | Idea | Impact | Risk | 
-|---|------|--------|------|
-| 1 | Frequency-Banded Emission (#16) | High | Low |
-| 2 | Preset Morphing (#28) | High | Low |
-| 3 | Flow Fields (#17) | High | Medium |
-| 4 | Swarm Behavior (#39) | High | Medium |
-| 5 | ADSR Controls (#24) | Medium | Medium |
-| 6 | Beat-Reactive Flash (#40) | Medium | Low |
-| 7 | MIDI Learn (#53) | Medium | Low |
-| 8 | Convolution Reverb (#47) | Medium | Medium |
-| 9 | Adaptive Quality (#35) | High | Low |
-| 10 | Particle Instancing (#59) | Medium | Low |
+| # | Idea | Impact | Risk | Status |
+|---|------|--------|------|--------|
+| 1 | Frequency-Banded Emission (#16) | High | Low | ✅ Done |
+| 2 | Particle Trails (#1) | High | Low | ✅ Done |
+| 3 | Flow Fields (#17) | High | Medium | Pending |
+| 4 | Swarm Behavior (#39) | High | Medium | Pending |
+| 5 | Beat-Reactive Flash (#40) | Medium | Low | Pending |
+| 6 | Radial Burst on Beat (#72) | Medium | Low | NEW |
+| 7 | Velocity Color Mapping (#68) | Medium | Low | NEW |
+| 8 | Sidechain Compression (#74) | High | Low | NEW |
+| 9 | Chord Mode (#77) | High | Medium | NEW |
+| 10 | Ghost Particle Echo (#71) | Medium | Low | NEW |
+| 11 | Particle Collision (#69) | High | Medium | NEW |
+| 12 | Audio Analysis → Spawn Rate (#87) | High | Medium | NEW |
+
+---
+
+## 🆕 NEW Ideas (2026-03-19 Late Night)
+
+### 🌊 Visual Evolution Ideas
+
+### 68. Particle Velocity Color Mapping
+- Particle speed mapped to hue/brightness
+- Fast particles = warm/bright, slow = cool/dim
+- Creates visual "temperature" map
+- Builds on: #1 (Trails), #2 (Color Shifting)
+- Low risk, high visual impact
+
+### 69. Screen-Space Particle Collision
+- Particles bounce off each other
+- Elastic collisions transfer momentum
+- Creates fluid-like behavior
+- Builds on: #39 (Swarm), #33 (Spatial Partitioning)
+- Makes particle system feel more physical
+
+### 70. Particle Emission From Waveform
+- Particles emit along the waveform shape
+- Creates visual representation of the actual sound
+- Bass peaks emit at trough positions
+- Builds on: #5 (Waveforms), #16 (Freq-Banded Emission)
+- Directly ties visuals to audio shape
+
+### 71. Ghost Particle Echo
+- Particles leave "ghost" echoes at regular intervals
+- Ghosts fade over time (slower than main trails)
+- Creates depth and persistence
+- Builds on: #1 (Trails), #16 (Freq-Banded)
+- Adds "afterimage" quality
+
+### 72. Radial Burst on Beat
+- Particles explode outward in radial pattern on beats
+- Size and speed of burst proportional to beat strength
+- Direction randomized slightly for organic feel
+- Builds on: #18 (Beat-Gated Birth), #40 (Beat Flash)
+- Dramatic moment-visualization
+
+### 73. Particle Attraction to Mouse Trails
+- Mouse leaves invisible trail
+- Particles attracted to recent mouse path
+- Creates "magnetic drawing" effect
+- Builds on: #11 (Gestures), #1 (Trails)
+- User becomes co-creator of visuals
+
+---
+
+### 🎵 Audio Evolution Ideas
+
+### 74. Sidechain Compression Effect
+- Drone layer pumps with melodic hits
+- Classic EDM/techno effect
+- Filter opens on hits, closes between
+- Builds on: existing filter system
+- Instant energy upgrade
+
+### 75. Stereo Width Control
+- Expand or narrow stereo field
+- Mid/side processing
+- Makes sound wider or more focused
+- Builds on: #23 (Stereo Panning)
+- Professional mixing control
+
+### 76. Noise Layer (Pink/White)
+- Add filtered noise as texture layer
+- Pink noise sounds more natural
+- Could modulate filter with audio
+- Builds on: #3 (Noise Texture - visual)
+- Ambient texture improvement
+
+### 77. Chord Mode
+- Select chord root + type
+- Melodic layer plays chord tones
+- Major, minor, 7ths, etc
+- Builds on: existing melodic system
+- Makes it actually musical
+
+### 78. Audio Limiter/Clipping Control
+- Control how hard audio clips
+- Soft clip = warm, hard clip = aggressive
+- Waveshaper curve adjustable
+- Builds on: #48 (Tape Saturation)
+- Tone-shaping control
+
+---
+
+### ⌨️ UX Evolution Ideas
+
+### 79. Swipe Gesture for Layer Toggle
+- Swipe left/right on mobile
+- Cycle through layer combinations
+- Intuitive control when controls hidden
+- Builds on: #11 (Gestures), existing controls
+- Mobile-first interaction
+
+### 80. Quick-Access Number Row
+- 1-9 keys jump to preset positions
+- No need to open menu
+- Like sampler-style quick selection
+- Builds on: #10 (Keyboard Shortcuts)
+- Speed access
+
+### 81. Control Opacity Slider
+- Adjust control panel opacity
+- From 20% to 100%
+- Lets user balance visibility vs immersion
+- Builds on: existing hover controls
+- Personalization win
+
+### 82. Screenshot Button in Controls
+- Add camera icon to control panel
+- One-click screenshot
+- Shows brief flash animation for feedback
+- Builds on: #29 (Screenshot Feature)
+- Easy sharing
+
+---
+
+### ⚡ Performance Ideas
+
+### 83. Particle Count Auto-Tune
+- Start at particle count based on device
+- Slowly increase if FPS is high
+- Decrease if FPS drops
+- Builds on: #35 (Adaptive Quality)
+- Set-and-forget optimization
+
+### 84. Trail Length Auto-Tune
+- Same as above but for trail length
+- Short trails = fast, long trails = pretty
+- Dynamic balance
+- Builds on: #1 (Trails), #83 (Auto-Tune)
+- Per-feature adaptation
+
+### 85. Canvas Layer Compositing
+- Separate canvas layers for particles/glow/UI
+- Only re-render changed layers
+- Significant performance gain
+- Builds on: existing canvas setup
+- Architecture improvement
+
+---
+
+### 🔗 Ideas Connecting Multiple Systems
+
+### 86. Mood Preset + Manual Blend
+- Select a mood preset as starting point
+- Manually override individual parameters
+- Shows which params differ from preset
+- Builds on: #7 (Presets), #28 (Morphing)
+- Best of both worlds
+
+### 87. Audio Analysis → Particle Birth Rate
+- FFT analysis directly controls spawn rate
+- Higher frequencies = more particles
+- Real-time coupling
+- Builds on: #16 (Freq-Banded), #18 (Beat-Gated)
+- Direct audio-visuals binding
+
+### 88. Particle Density → Filter Openness
+- More particles = more filter cutoff
+- Particles "push" the sound open
+- Visuals affect audio
+- Builds on: #63 (Audio-Visual Feedback)
+- Symbiotic relationship
 
 ---
 
@@ -547,3 +719,13 @@ These are bigger-picture concepts that would require significant architecture ch
 - Binaural or ambisonics output
 - 3D positioned sound sources
 - Immersive headphone experience
+
+### X6. Recording & Loop
+- Record audio output
+- Loop playback with added layers
+- Creates self-generative music
+
+### X7. DMX/ArtNet Output
+- Control real stage lights
+- Connect Sonya to physical world
+- Professional VJ integration
