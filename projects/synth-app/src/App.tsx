@@ -62,6 +62,7 @@ interface Particle {
   life: number
   maxLife: number
   connections: number[]
+  history: { x: number; y: number }[]
 }
 
 interface Voice {
@@ -414,12 +415,14 @@ function App() {
           hue: Math.random() * 60 + (mood.color === 'nebula' ? 300 : mood.color === 'aurora' ? 150 : mood.color === 'ember' ? 10 : 200),
           life: 1,
           maxLife: 100 + Math.random() * 150 * (1 + avgVolume),
-          connections: []
+          connections: [],
+          history: []
         })
       }
       
       // Update and draw particles
       const particles = particlesRef.current
+      const maxHistoryLength = 10
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]
         
@@ -428,6 +431,12 @@ function App() {
         p.vy += (Math.random() - 0.5) * mood.chaos * 0.5
         p.vx *= 0.99
         p.vy *= 0.99
+        
+        // Store position history before moving
+        p.history.push({ x: p.x, y: p.y })
+        if (p.history.length > maxHistoryLength) {
+          p.history.shift()
+        }
         
         p.x += p.vx + Math.sin(time + i) * 0.5
         p.y += p.vy + Math.cos(time + i) * 0.5
@@ -449,6 +458,25 @@ function App() {
         if (p.life <= 0 || p.x < -50 || p.x > width + 50 || p.y < -50 || p.y > height + 50) {
           particles.splice(i, 1)
           continue
+        }
+        
+        // Draw particle trail
+        if (p.history.length > 1) {
+          ctx.save()
+          ctx.globalCompositeOperation = 'lighter'
+          for (let h = 0; h < p.history.length; h++) {
+            const histPoint = p.history[h]
+            const trailAlpha = (h / p.history.length) * 0.4 * p.life
+            const trailSize = p.size * p.life * (0.3 + (h / p.history.length) * 0.7)
+            
+            ctx.beginPath()
+            ctx.arc(histPoint.x, histPoint.y, trailSize, 0, Math.PI * 2)
+            ctx.fillStyle = `hsla(${p.hue}, 80%, 60%, ${trailAlpha})`
+            ctx.shadowBlur = 10
+            ctx.shadowColor = palette.glow
+            ctx.fill()
+          }
+          ctx.restore()
         }
         
         // Draw particle
