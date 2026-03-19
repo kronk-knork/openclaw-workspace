@@ -2,45 +2,52 @@
 
 ## Current Cycle
 **Date:** 2026-03-19
-**Selected from BRAINSTORM.md priority:** #1 (tied highest priority, foundational for other features)
+**Selected from BRAINSTORM.md priority:** #1 — Frequency-Banded Particle Emission (#16)
 
 ---
 
 ## Selected Feature
 
-### Feature Name: Particle Trails / Motion Blur
+### Feature Name: Frequency-Banded Particle Emission
 
-**Priority:** #1 (Visual Evolution - foundational building block)
+**Priority:** #1 (highest priority - creates "frequency landscape" effect)
 
-**Problem it solves:** Currently particles teleport between positions each frame, creating jarring, disconnected motion. Trails create visual history, making particle movement feel continuous and organic. This also lays groundwork for flow fields (#17) and frequency-banded emission (#16).
+**Problem it solves:** Currently particles spawn uniformly across the screen. By tying particle emission regions to frequency bands (bass, mids, treble), different screen regions become visually dominated by different audio frequencies. This creates a spatial "frequency landscape" that's immediately impressive and musically meaningful.
 
 **What to implement:**
-Add position history tracking to each particle. Store last 8-12 positions and render them with progressively fading opacity, creating smooth motion trails. Use circular buffers for memory efficiency.
+Restructure particle spawning so that different frequency bands pull particles from different screen regions. Bass pulls particles upward from the bottom, treble dominates the top, creating a visual representation of the frequency spectrum.
 
 ### Files to modify:
-- `src/App.tsx` - Main particle system with trail rendering
+- `src/App.tsx` - Particle system with frequency-banded emission logic
 
 ### Implementation steps:
-1. **Add position history array to Particle type**
-   - Add `history: {x: number, y: number}[]` field
-   - Initialize as empty array in particle factory
-   - Limit history length to 10 positions (circular buffer behavior)
+1. **Map frequency bands to screen regions**
+   - Bass (20-250Hz) → bottom 50% of screen, particles rise
+   - Mids (250Hz-4kHz) → middle 30% of screen, particles drift horizontally  
+   - Treble (4kHz-20kHz) → top 50% of screen, particles fall
+   - Use existing `bassEnergy`, `midEnergy`, `trebleEnergy` variables
 
-2. **Update particle update logic**
-   - Before moving particle, push current position to history
-   - Trim history to max length
-   - History should store world positions (after mouse attraction/repulsion)
+2. **Modify particle spawn logic**
+   - Each particle carries a `frequencyBand: 'bass' | 'mid' | 'treble'` tag
+   - Spawn position influenced by energy of corresponding band
+   - High bass energy → more particles spawn at bottom
+   - High treble energy → more particles spawn at top
 
-3. **Add trail rendering in drawParticles**
-   - Before drawing main particle, draw trail
-   - Loop through history backwards (oldest first)
-   - Calculate alpha: `0.1 * (index / historyLength)` fading from 0.1 to ~0.5
-   - Use smaller circle size for trail points
-   - Use `globalCompositeOperation: 'lighter'` for glow blending
+3. **Update particle behavior by frequency band**
+   - Bass-tagged particles: affected more by vertical forces, rise slowly
+   - Mid-tagged particles: horizontal drift, medium reactivity
+   - Treble-tagged particles: fall quickly, high reactivity to mouse
 
-4. **Add performance guard**
-   - Only compute trails every 2nd frame if frame rate drops
-   - Reduce trail length on low-end devices (detect via frame time)
+4. **Visual differentiation by band**
+   - Bass particles: warmer colors (reds, oranges)
+   - Mid particles: neutral colors (greens, yellows)
+   - Treble particles: cooler colors (blues, purples)
+   - Color shifts based on dominant frequency at any moment
+
+5. **Smooth transitions**
+   - Particles don't switch bands abruptly
+   - Use energy threshold for band switching (prevent flickering)
+   - Blend colors when particle is influenced by multiple bands
 
 ### Time estimate:
 20 minutes
@@ -49,34 +56,36 @@ Add position history tracking to each particle. Store last 8-12 positions and re
 
 ## Alternatives considered
 
-### Alternative 1: Frequency-Banded Particle Emission (#16)
-**Why not:** Requires restructuring particle spawning logic around frequency analysis regions. Better to build foundational trail system first since #16 and #17 both depend on it.
+### Alternative 1: Particle Trails (#1)
+**Why not:** Already has a plan drafted. Frequency-Banded Emission is higher impact and still foundational. Trails (#1) remains a good follow-up since it builds on this.
 
-### Alternative 2: Flow Field Particle Movement (#17)
-**Why not:** Requires simplex noise implementation. Higher complexity. Trails are simpler and still visually impactful.
+### Alternative 2: Flow Field Movement (#17)
+**Why not:** Higher complexity (simplex noise implementation). Frequency-Banded Emission delivers visual impact faster with lower risk.
 
 ---
 
 ## Dependencies
 - Existing particle system in App.tsx
-- Canvas rendering context (already in use)
+- Existing frequency analysis (`bassEnergy`, `midEnergy`, `trebleEnergy`)
+- Canvas rendering context
 
 ## Risks
-- Performance impact with many particles × trail history - mitigated via adaptive length
-- Memory increase from storing position history - bounded by fixed array size
+- Band boundaries may cause visible "zones" - mitigated by color blending
+- Particle distribution may favor one band too heavily - mitigated by minimum spawn rates per band
 
 ---
 
 ## Success criteria
-- [ ] Particles display visible trailing history when moving
-- [ ] Trail opacity fades smoothly from tail to head
-- [ ] No frame rate drop below 30fps with 200 particles and trails
-- [ ] Trails interact correctly with mouse repulsion/attraction (trails follow particle)
-- [ ] No visual glitches or ghosting on trail rendering
+- [ ] Particles visually concentrate in screen regions corresponding to dominant frequencies
+- [ ] High bass → visible particle buildup at bottom
+- [ ] High treble → visible particle concentration at top
+- [ ] Color coding clearly distinguishes bass/mid/treble particles
+- [ ] Smooth transitions between frequency dominance (no jarring switches)
+- [ ] Performance maintained above 30fps with 200 particles
 
 ---
 
 ## Next cycle notes
-- If trails perform well, consider #16 (frequency-banded emission) next
-- Trail length could become user-adjustable parameter
-- Consider adding color gradient along trail based on velocity
+- After this, #1 (Particle Trails) would enhance the effect by showing motion paths
+- #17 (Flow Fields) could next replace random walk with noise-driven movement
+- Consider user-adjustable band boundaries as future enhancement
