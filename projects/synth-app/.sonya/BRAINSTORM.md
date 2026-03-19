@@ -245,7 +245,7 @@
 
 ---
 
-## 🎯 Top 5 Priorities (Updated)
+## 🎯 Top 5 Priorities (Updated 2026-03-19)
 
 ### Priority 1: Frequency-Banded Particle Emission (#16)
 - Creates "frequency landscape" where different frequency bands dominate different screen regions
@@ -276,3 +276,274 @@
 - Automatic quality adjustment based on frame rate
 - Users get best experience without configuration
 - Risk: Low (just monitoring and adjusting existing values)
+
+---
+
+## 🆕 NEW Ideas (2026-03-19 Evening)
+
+### 🌊 Visual Evolution Ideas
+
+### 39. Particle Swarm Behavior
+- Instead of random walk, particles form emergent clusters/swarms
+- Cohesion, separation, alignment rules like boids algorithm
+- Audio drives swarm aggression/energy
+- Builds on: #1 (Particle Trails), #17 (Flow Fields)
+- Adds organic "creature" feel to particles
+
+### 40. Beat-Reactive Screen Flash
+- Subtle full-screen color wash on detected beats
+- Uses peak detection (not just energy threshold)
+- Color matches current palette, alpha proportional to beat strength
+- Builds on: #18 (Amplitude-Gated Birth)
+- Adds "heartbeat" feel to visuals
+
+### 41. Polar Coordinate Particle System
+- Particles arranged in spirals, helixes, or orbit patterns
+- Center frequency controls orbital radius
+- Bass controls spiral tightness
+- Creates mandala-like visualizations
+- Builds on: #5 (Reactive Waveforms), #22 (Glow Orb Source)
+
+### 42. Lissajous Particle Trails
+- Particles leave trails that form Lissajous curves
+- Left/right audio channels drive X/Y oscillation
+- Creates visual representation of stereo field
+- When idle, trails form predictable patterns
+- Builds on: #1 (Trails), #5 (Waveforms), #23 (Stereo Panning)
+
+### 43. Gravity Well Particle System
+- Multiple invisible gravity wells particles orbit
+- Well positions modulated by frequency bands
+- Bass = stronger central gravity, treble = more satellite wells
+- Creates planetary system aesthetics
+- Builds on: #16 (Frequency-Banded Emission), #17 (Flow Fields)
+
+### 44. Particle Sound-Reactive Splitting
+- On loud transients, particles split into smaller particles
+- Daughter particles inherit parent velocity + random offset
+- Creates "explosion" or "multiplication" effect on beats
+- Builds on: #18 (Beat-Gated Birth), #1 (Trails)
+
+### 45. Chromatic Aberration Pulse
+- RGB channel separation on full canvas
+- Separates on peaks, converges at rest
+- Creates glitch-aesthetic without being overwhelming
+- Builds on: #21 (Chromatic Aberration), #2 (Color Shifting)
+
+### 46. Particle Constellation Mode
+- Connect particles into star constellation patterns
+- Lines form between nearby particles, not all connections
+- Creates static-ish geometric overlay
+- Builds on: #5 (Reactive Waveforms), #1 (Trails)
+
+---
+
+### 🎵 Audio Evolution Ideas
+
+### 47. Convolution Reverb
+- Generate impulse responses programmatically
+- Simulates physical spaces (cathedral, cave, room)
+- Could use simple delay networks as fallback
+- Builds on: #6 (Synthesis Variations)
+- Major quality upgrade for drones
+
+### 48. Tape Saturation / Analog Warmth
+- Soft clipping via waveshaper or tanh
+- Subtle harmonic distortion adds "alive" quality
+- Amount controllable via intensity parameter
+- Builds on: #6 (Synthesis Variations)
+- Makes digital oscillators sound analog
+
+### 49. Tremolo & Vibrato Effects
+- Amplitude modulation (tremolo) on any layer
+- Frequency modulation (vibrato) via LFO depth
+- Rate synced or free-running options
+- Builds on: existing LFO system
+- Expressive control over "shimmer"
+
+### 50. Frequency Band Routing
+- Route bass to drone layer, mids to melodic, highs to rhythmic
+- Each band gets dedicated filter + effect chain
+- Creates more coherent multi-layer sound
+- Builds on: #23 (Stereo Panning), existing filter setup
+- Makes the 3-layer system actually musically coherent
+
+### 51. LFO Sync to Tempo
+- LFOs can sync to detected or manual tempo
+- Creates rhythmic modulation that's musically relevant
+- Beat-synced filter sweeps, tremolo, etc
+- Builds on: #25 (Beat Detection), existing LFO system
+
+### 52. Cross-Layer Modulation
+- Drone layer modulates melodic layer parameters
+- Melodic layer affects rhythmic intensity
+- Creates interdependence and evolution
+- Builds on: #36 (Visual-Audio Coupling, audio side)
+- Makes sound feel "alive" and self-generating
+
+---
+
+### ⌨️ UX Evolution Ideas
+
+### 53. MIDI Learn Mode
+- Press "M" to enter MIDI learn
+- Click any slider/toggle
+- Move MIDI controller
+- Maps CC to parameter
+- Persists to localStorage
+- Builds on: #8 (MIDI Support)
+- Makes hardware integration seamless
+
+### 54. Double-Tap Gesture for Reset
+- Double-tap/double-click anywhere resets parameters to default
+- Quick way to return to baseline
+- Works even when controls are hidden
+- Builds on: existing UI pattern
+
+### 55. Orbital Camera Drag
+- Two-finger drag rotates particle field in pseudo-3D
+- Adds depth without full 3D implementation
+- Parallax effect on glow orbs
+- Builds on: #3 (Background Noise Texture), existing glow orbs
+- Immersive without complexity
+
+### 56. Parameter Randomization Button
+- "Shuffle" button randomizes all parameters
+- Weighted randomization (some params more likely to change)
+- Creates instant "happy accidents"
+- Builds on: existing mood parameter system
+- Great for discovery
+
+### 57. Save Current as Snapshot
+- Button to save current visual/audio state
+- Named snapshots appear as quick-access buttons
+- Load any snapshot with one click
+- Builds on: #7 (Preset System), existing palettes
+- Personalization + quick switching
+
+### 58. Radial Menu for Presets
+- Long-press play button shows radial preset menu
+- Swipe to select, release to apply
+- No need to open control panel
+- Builds on: existing play button
+- Speed + cool factor
+
+---
+
+### ⚡ Performance Ideas
+
+### 59. Particle Instancing
+- Batch render particles with same properties
+- Reduces draw calls significantly
+- Enables 2-3x more particles
+- Builds on: existing particle system
+- Canvas optimization via batching
+
+### 60. RequestAnimationFrame Throttling
+- Detect tab visibility, reduce updates when hidden
+- Pause non-essential animations when no audio
+- Reduce particle spawn rate on low FPS
+- Builds on: #35 (Adaptive Quality)
+- Battery + performance friendlier
+
+### 61. Object Pooling for Particles
+- Pre-allocate particle objects
+- Reuse instead of create/destroy
+- Reduces GC pressure
+- Builds on: existing particle array
+- Smoother sustained performance
+
+### 62. Offscreen Canvas Rendering
+- Render particle layer to offscreen canvas
+- Composite to main canvas
+- Allows post-processing without re-rendering
+- Builds on: #4 (Visual Shaders concept)
+- Foundation for shader effects
+
+---
+
+### 🔗 Ideas Connecting Multiple Systems
+
+### 63. Audio-Visual Feedback Loop
+- Particle density modulates filter cutoff
+- Filter cutoff affects particle color
+- Creates closed feedback loop
+- Builds on: #36 (Bidirectional Coupling)
+- Emergent, unpredictable beauty
+
+### 64. Preset Transition Sound Design
+- During morph, add transitional sound effect
+- Filter sweep, whoosh, or shimmer
+- Makes preset changes feel intentional
+- Builds on: #28 (Preset Morphing)
+- Professional polish
+
+### 65. Frequency-to-Parameter Mapping
+- Any audio frequency band can modulate any parameter
+- User configurable routing
+- Creates direct audio-visual instrument
+- Builds on: #16 (Frequency-Banded), #2 (Color Shifting)
+- Deep personalization
+
+### 66. Saveable Gesture Automations
+- Record mouse/touch movements
+- Loop as automation
+- Apply to any parameter
+- Builds on: #11 (Gestures), existing mouse system
+- User-created motion
+
+### 67. Dynamic Palette Generation
+- Generate palettes from audio characteristics
+- Tempo influences saturation
+- Energy influences brightness
+- Creates "music in color" effect
+- Builds on: #19 (Multi-Layer Palettes), #25 (Beat Detection)
+- Always matching, never static
+
+---
+
+## 📋 Consolidated Priority List
+
+| # | Idea | Impact | Risk | 
+|---|------|--------|------|
+| 1 | Frequency-Banded Emission (#16) | High | Low |
+| 2 | Preset Morphing (#28) | High | Low |
+| 3 | Flow Fields (#17) | High | Medium |
+| 4 | Swarm Behavior (#39) | High | Medium |
+| 5 | ADSR Controls (#24) | Medium | Medium |
+| 6 | Beat-Reactive Flash (#40) | Medium | Low |
+| 7 | MIDI Learn (#53) | Medium | Low |
+| 8 | Convolution Reverb (#47) | Medium | Medium |
+| 9 | Adaptive Quality (#35) | High | Low |
+| 10 | Particle Instancing (#59) | Medium | Low |
+
+---
+
+## 🔮 Long-Term Vision Ideas
+
+These are bigger-picture concepts that would require significant architecture changes:
+
+### X1. Multiplayer/Live Sync
+- Multiple users control same session
+- See each other's cursors
+- Collaborative music-making
+
+### X2. VJ Mode
+- Accept external video signals
+- React to external audio/music
+- Make Sonya a reactive visual engine
+
+### X3. Plugin Architecture
+- Load user-created audio/visual plugins
+- Extend functionality without core changes
+- Community-driven features
+
+### X4. Mobile Native App
+- Wrap in React Native
+- iOS/Android release
+- Touch-optimized controls
+
+### X5. Spatial Audio
+- Binaural or ambisonics output
+- 3D positioned sound sources
+- Immersive headphone experience

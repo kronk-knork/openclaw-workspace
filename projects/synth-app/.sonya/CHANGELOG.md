@@ -2,12 +2,33 @@
 
 All notable changes to the project are documented here.
 
-## [Unreleased]
+## [Analysis 2026-03-19 22:00] - Evening Review
 
-### Added
-- `.sonya/` directory as project source of truth
-- `PROJECT.md` - Project overview and documentation
-- `PROGRESS.md` - Active development tracking
+### New Findings
+- **Particle history tracking** - Code has `history` array in Particle interface but trails not rendered (BUG: history drawn but trail rendering has rendering issues)
+- **Audio analyzer integration** - Bass/treble split working for particle size boost (`sizeBoost = bassEnergy * 15`)
+- **Frequency bars** - 32 bars around center orb, fully audio-reactive
+- **Drag modulation** - Pitch shift via `dy * mood.chaos`, stereo pan via `dx * mood.density` working correctly
+
+### Code Quality Notes
+- TypeScript interfaces well-defined (MoodParams, Particle, Voice)
+- Proper audio node cleanup on unmount
+- Animation frame properly cancelled on cleanup
+- Mouse event listeners properly removed
+- **Issue:** No debounce on `createVoices` when mood changes rapidly (150ms timeout but no cleanup of previous timeout)
+
+### Visual Gaps Confirmed
+- [ ] Particle trails - history array exists but trail rendering has composite operation issues
+- [ ] Motion blur - NOT implemented (no post-processing)
+- [ ] Frequency-based color shifting - basic hue offset exists (`Math.random() * 60`) but not full spectrum analysis
+- [ ] Preset save/load - NOT implemented
+- [ ] Visual shaders - NOT implemented (Canvas 2D only, no WebGL)
+
+### Audio Gaps Confirmed
+- No audio recording/export capability
+- No MIDI input support
+- No audio file playback
+- Single AudioContext creation (no reinit on errors)
 
 ## [Analysis 2026-03-19] - Code Review Findings
 
