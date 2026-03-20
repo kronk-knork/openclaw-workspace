@@ -1,53 +1,52 @@
 # Sonya Plan
 
 ## Current Cycle
-**Date:** 2026-03-19
-**Selected from BRAINSTORM.md priority:** #3 — Flow Field Particle Movement (#17)
+**Date:** 2026-03-20
+**Selected from BRAINSTORM.md priority:** #1 — Trail Alpha Fix (#89)
 
 ---
 
 ## Selected Feature
 
-### Feature Name: Flow Field Particle Movement
+### Feature Name: Trail Alpha Exponential Decay
 
-**Priority:** #3 (highest pending priority - major visual upgrade over random walk)
+**Priority:** #1 (highest - CRITICAL, currently broken)
 
-**Problem it solves:** Currently particles use simple random walk movement, which looks chaotic and disconnected. Flow fields replace random walk with noise-driven vector fields that slowly evolve over time, creating organic, flowing particle behavior. Audio can push and distort the flow field, creating a direct connection between sound and particle movement.
+**Problem it solves:** Currently trails are broken - alpha too low with 'lighter' composite operation. Trails either don't appear or look washed out. The fix is to use `globalAlpha` with exponential decay curve instead of relying on composite modes to handle transparency.
 
 **What to implement:**
-Replace the particle random walk with simplex noise-driven flow field movement. Particles follow noise vectors that evolve slowly, creating smooth, organic patterns.
+Fix the particle trail rendering by implementing proper alpha decay. Each trail segment fades exponentially rather than relying on additive blending to create visibility.
 
 ### Files to modify:
-- `src/App.tsx` - Particle system with flow field movement logic
+- `src/App.tsx` - Trail rendering logic in particle system
 
 ### Implementation steps:
-1. **Add simplex noise dependency or implementation**
-   - Use `simplex-noise` npm package (lightweight, well-tested)
-   - Initialize with seed for reproducible flows
-   - Creates 2D noise field: noise(x, y) returns angle
+1. **Identify current trail implementation**
+   - Find where trails are drawn (likely in particle update/render loop)
+   - Current approach probably uses `globalCompositeOperation = 'lighter'`
+   - Remove or reduce reliance on composite mode for alpha
 
-2. **Create flow field grid**
-   - Divide canvas into grid cells (e.g., 20x20 pixels)
-   - Each cell stores a flow angle derived from noise
-   - Noise inputs include time component for slow evolution: `noise(x * scale, y * scale, time * timeScale)`
-   - Time scale should be slow (e.g., 0.0001) so patterns evolve over seconds
+2. **Implement exponential alpha decay**
+   - Formula: `alpha = baseAlpha * Math.pow(0.85, age)`
+   - `baseAlpha` should be higher than current (e.g., 0.15-0.3)
+   - `age` = number of frames since trail point was created
+   - Use `globalAlpha` on the context before drawing trail segments
 
-3. **Update particle movement logic**
-   - Each particle samples flow angle at its position
-   - Move particle in direction of flow angle (not random)
-   - Add slight forward momentum (particles don't instantly match flow)
-   - Formula: `velocity = velocity * inertia + flowVector * influence`
+3. **Remove/additive composite conflict**
+   - Keep `globalCompositeOperation = 'lighter'` for glow effect
+   - But DON'T rely on it for trail visibility
+   - Draw each trail segment with its own globalAlpha
 
-4. **Connect audio to flow field**
-   - Audio energy modulates the "influence" parameter
-   - High audio energy → particles follow flow more closely
-   - Low audio energy → particles retain more random drift
-   - Bass could modulate flow field scale (wider waves on bass hits)
+4. **Adjust for trail length**
+   - Current trail length (likely 20-30 points) is good
+   - Verify decay rate creates visible trails for 1-2 seconds
+   - Too fast decay = no trails, too slow = smearing
 
-5. **Maintain visual quality**
-   - Keep particle trails (#1) working with flow movement
-   - Trails will now show smooth curves instead of random scribbles
-   - Combine with #16 (Frequency-Banded) if both are implemented
+5. **Test with particle motion**
+   - Trails should show smooth curves on flow field movement
+   - Fast particles = longer visible trails
+   - Slow particles = shorter trails
+   - Verify trails don't "smear" when particles pause
 
 ### Time estimate:
 20 minutes
@@ -56,38 +55,37 @@ Replace the particle random walk with simplex noise-driven flow field movement. 
 
 ## Alternatives considered
 
-### Alternative 1: Swarm Behavior (#39)
-**Why not:** Higher complexity (boids algorithm with cohesion/separation/alignment rules). Flow fields are more established and provide smooth, organic motion that's visually distinct from random walk.
+### Alternative 1: Motion Blur via Composite Stacking (#90)
+**Why not:** More complex, requires multiple renders per frame. Exponential decay fix is simpler and solves the immediate problem.
 
-### Alternative 2: Beat-Reactive Flash (#40)
-**Why not:** Lower impact than flow fields for the core visual experience. Flashes are momentary; flow fields transform continuous movement. Better to establish base flow first, then add reactive enhancements.
+### Alternative 2: Additive Glow Pass (#92)
+**Why not:** Requires separate canvas layer and blur operation. Overkill for fixing trail visibility - should try simpler fixes first.
 
 ---
 
 ## Dependencies
 - Existing particle system in App.tsx
-- simplex-noise package
-- Existing frequency analysis (bassEnergy, midEnergy, trebleEnergy)
-- Optional: Particle trails (#1) - they enhance flow field visuals
+- Current trail buffer implementation (circular array per particle)
+- Particle position storage (x, y history)
 
 ## Risks
-- Simplex noise implementation might introduce subtle bugs - mitigated by using well-tested npm package
-- Flow field could look too uniform - mitigated by proper inertia settings
-- Performance: noise calculation per particle could be slow - mitigated by grid sampling with interpolation
+- If trail buffer isn't implemented yet, this will be harder
+- May need to also check if canvas context is being cleared between frames
+- 0.85 decay constant might need tuning - keep it adjustable
 
 ---
 
 ## Success criteria
-- [x] Particles move in smooth, curved paths (not random walk jitter)
-- [x] Flow patterns slowly evolve over time even without audio
-- [x] Higher audio energy makes particles follow flow more closely
-- [x] Trails (if enabled) show smooth curves connecting flow paths
-- [ ] Performance maintained above 30fps with 200 particles
-- [x] Flow field behavior is distinct and impressive vs random walk
+- [ ] Trails visible with 200 particles
+- [ ] Trail alpha fades smoothly from bright to transparent
+- [ ] No "smearing" when particles pause
+- [ ] Trails show smooth curves with flow field movement
+- [ ] Performance maintained above 30fps
+- [ ] Fixes the "broken trails" issue from BRAINSTORM
 
 ---
 
 ## Next cycle notes
-- After flow fields, #39 (Swarm Behavior) could add emergent clustering on top
-- #40 (Beat-Reactive Flash) would add dramatic moments to the organic flow
-- Consider user-adjustable flow parameters (scale, evolution speed, influence)
+- After trail fix, Motion Blur (#90) becomes viable
+- Beat-Trail Intensity (#110) can combine with beat detection
+- Flow fields (#17) trails will look much better with proper alpha
