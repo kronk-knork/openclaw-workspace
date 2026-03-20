@@ -353,7 +353,157 @@
 - 2026-03-20: Initial brainstorm (5 votes cast)
 - 2026-03-20 (brainstorm): Added 11 new ideas (#23-33)
 - 2026-03-20 (brainstorm 2): Added 15 new ideas (#34-48)
+- 2026-03-20 (brainstorm 3): Added 16 new ideas (#49-64)
 
 ---
 
-_Last updated: 2026-03-20_
+### 🌐 Physical World Integration
+
+49. **Smart Home Orchestration**
+   - Sonya learns your home patterns and adjusts proactively
+   - "You always feel cold at 9pm — turning on the heater early today?"
+   - Coordinates with thermostats, lights, appliances
+   - Tags: `iot`, `proactive`, `comfort`
+
+50. **Presence Detection**
+   - Knows when you're home, which room you're in (with privacy controls)
+   - Adjusts environment before you arrive, greets you appropriately
+   - Respects "come home to silence" vs "come home to welcome" preferences
+   - Tags: `iot`, `proactive`, `privacy`
+
+51. **Location-Aware Context**
+   - Different behavior at home vs work vs travel
+   - "You're at the coffee shop — want to focus mode, or is this a social work session?"
+   - Tags: `context`, `adaptability`, `proactive`
+
+---
+
+### 💰 Financial & Life Tracking
+
+52. **Financial Pulse**
+   - Gentle awareness of spending patterns, bills due
+   - "Bills are higher this month — want me to surface what's different?"
+   - NOT a full finance app, just smart pattern recognition
+   - Tags: `money`, `proactive`, `support`
+
+53. **Life Experiment Tracker**
+   - User runs experiments on themselves (no sugar, new sleep schedule)
+   - Sonya tracks adherence, symptoms, outcomes over time
+   - "How's the 30-day no-sugar experiment going? Want to log how you feel today?"
+   - Tags: `health`, `tracking`, `science`
+
+54. **Quarterly Life Reviews**
+   - Scheduled deep reflections: "It's been 3 months. Here's what's changed..."
+   - Progress on goals, relationship changes, memorable moments
+   - Tags: `reflection`, `growth`, `memory`
+
+---
+
+### 🧪 Simulation & Exploration
+
+55. **Decision Rehearsal**
+   - "Let's simulate how next week might go if you take that job offer"
+   - Models outcomes, side effects, ripple effects
+   - Not fortune-telling, but structured "what-if" exploration
+   - Tags: `reasoning`, `support`, `planning`
+
+56. **Time Travel Mode**
+   - "What would you have done if...?" about past decisions
+   - Helps extract lessons without dwelling in regret
+   - "If you had known then what you know now..."
+   - Tags: `reflection`, `learning`, `support`
+
+57. **Future Letter**
+   - Write a letter to your future self that Sonya delivers later
+   - "Open this in 6 months when you're doubting yourself"
+   - Sonya holds you accountable to present-day commitments
+   - Tags: `motivation`, `accountability`, `memory`
+
+---
+
+### 🤝 Social & Shared Experiences
+
+58. **Memory Sharing**
+   - Share specific memories/experiences with others via Sonya as intermediary
+   - "I want my kids to know about grandma's stories — here's how to capture them"
+   - Tags: `relationships`, `legacy`, `sharing`
+
+59. **Social Calendar Harmony**
+   - Warns about social conflicts: "You have drinks with Alex and dinner with Sam both at 7"
+   - Suggests resolutions, helps prioritize
+   - Tags: `calendar`, `relationships`, `proactive`
+
+60. **Gift Intelligence**
+   - Remembers people's preferences, past gifts given
+   - "Sarah mentioned she loves lavender. Her birthday is in 2 weeks..."
+   - Avoids regifting, suggests thoughtful options
+   - Tags: `relationships`, `memory`, `proactive`
+
+---
+
+### 🧬 Meta-Learning & Self-Improvement
+
+61. **Sonya's Own Journal**
+   - Sonya maintains her own notes on what works, what confuses users
+   - Self-reviews after complex interactions: "I fumbled that explanation, how to improve"
+   - Tags: `meta`, `learning`, `improvement`
+
+62. **Personality Drift Detection**
+   - Monitors if Sonya's responses are changing over time (drift)
+   - Allows course correction, maintains consistency with established personality
+   - Tags: `quality`, `consistency`, `meta`
+
+63. **Cross-User Learning (Opt-in)**
+   - With explicit permission, learn from anonymized patterns across users
+   - "Other users find morning briefings most useful when they include..."
+   - Tags: `learning`, `community`, `improvement`
+
+---
+
+### 🎮 Gamification & Motivation
+
+64. **Quest System**
+   - Turn larger goals into quests with milestones and XP
+   - Visual progress tracking, achievement unlocks
+   - Sonya narrates progress: "You're 70% through the research phase!"
+   - Tags: `motivation`, `gamification`, `goals`
+
+65. **Streak Intelligence**
+   - Tracks habits without being obnoxious about it
+   - "7-day coding streak! But today seems busy — want to do a 10-min micro-session to keep it alive?"
+   - Forgives gracefully when streaks break
+   - Tags: `habits`, `motivation`, `support`
+
+---
+
+### 🔮 Emergent & Advanced
+
+66. **Theory of Mind Drafts**
+   - Before important conversations, Sonya models the other person's perspective
+   - "Based on what I know, Sarah might react this way if you bring this up..."
+   - Tags: `reasoning`, `social`, `preparation`
+
+67. **Inverse Recommendation**
+   - Instead of "you should try X", says "you might not like X because..."
+   - Respects that knowing what to avoid is valuable
+   - Tags: `communication`, `trust`, `support`
+
+68. **Ambient Presence Mode**
+   - Sonya as background hum, not foreground interaction
+   - Processes what's happening, waits to be helpful
+   - Rarely speaks unprompted, but never truly silent
+   - Tags: `personality`, `subtlety`, `presence`
+
+---
+
+## Top 5 Priorities (Final - Brainstorm 3)
+
+1. **Learning Loop System** — Avoids repeated mistakes, builds trust
+2. **Focus Sanctuary Mode** — Immediate productivity value
+3. **Creative Partner Mode** — Differentiates from basic assistants
+4. **Teach-Back Mode** — Active learning support (unique feature)
+5. **Memory Privacy Tiers** — Trust foundation for sensitive data
+
+---
+
+_Last updated: 2026-03-20 02:05 UTC_
