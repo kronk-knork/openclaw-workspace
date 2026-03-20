@@ -245,38 +245,37 @@
 
 ---
 
-## 🎯 Top 5 Priorities (Updated 2026-03-19 Late Night)
+## 🎯 Top 5 Priorities (Updated 2026-03-20 Midnight)
 
-### Priority 1: Flow Field Particle Movement (#17)
-- Major visual upgrade over random walk
-- Creates organic, flowing particle behavior
-- Audio can push/distort the flow field
-- Builds on the new particle trail system
-- Risk: Medium (simplex noise implementation)
+### Priority 1: Trail Alpha Fix (#89) 🔴 CRITICAL
+- Currently broken - alpha too low with 'lighter' composite
+- Fix: use `globalAlpha` with exponential decay curve
+- Immediate visual win, low risk
+- Blocks: #90 (Motion Blur), #110 (Beat-Trail Intensity)
 
-### Priority 2: Beat-Reactive Visual Effects (#40 + #72)
+### Priority 2: Voice Stealing (#96) 🔴 CRITICAL
+- Melodic layer creates too many oscillators
+- Causes audio crackling/pops at high note rates
+- Cap at 8-12 voices with oldest-first stealing
+- Stability + performance fix
+
+### Priority 3: Beat-Reactive Visual Effects (#40 + #72)
 - Flash + radial burst on detected beats
 - Creates "heartbeat" feel to visuals
 - High impact, low risk
-- Risk: Low (uses existing audio analysis)
+- Builds on working flow fields
 
-### Priority 3: Velocity Color Mapping (#68)
-- Maps particle speed to color
-- Fast = warm/bright, slow = cool/dim
-- Instant visual improvement
-- Risk: Low (simple mapping)
+### Priority 4: LFO Destinations Expanded (#97)
+- Current: LFO → filter cutoff only
+- Add: LFO → detune, volume, pan
+- Creates richer audio motion
+- Low risk, medium impact
 
-### Priority 4: Sidechain Compression (#74)
-- Classic pumping effect on drone
-- Transforms static drone into dynamic
-- Professional audio quality upgrade
-- Risk: Low (standard technique)
-
-### Priority 5: Chord Mode (#77)
-- Makes the melodic layer actually musical
-- Plays chord tones instead of random notes
+### Priority 5: Tempo-Synced Rhythmic Layer (#98)
+- Make rhythmic layer feel intentional
+- User sets tempo or uses detected
+- Hits on quantized grid instead of random
 - Major usability improvement
-- Risk: Medium (new music theory component)
 
 ---
 
@@ -729,3 +728,223 @@ These are bigger-picture concepts that would require significant architecture ch
 - Control real stage lights
 - Connect Sonya to physical world
 - Professional VJ integration
+
+---
+
+## 🆕 NEW Ideas (2026-03-20 Late Night - Trail Fix & Flow Field Extensions)
+
+### 🌊 Visual Evolution Ideas
+
+### 89. Trail Alpha Exponential Decay (Fix #1)
+- Current trails broken: alpha too low with 'lighter' composite
+- Solution: use `globalAlpha` with exponential decay curve
+- Formula: `alpha = baseAlpha * Math.pow(0.85, age)`
+- Maintains additive look without overwhelming
+- Builds on: #1 (Particle Trails), current broken implementation
+- Priority fix - immediate visual improvement
+
+### 90. Motion Blur via Composite Stacking
+- Instead of trail buffer, render particles multiple times per frame
+- Each render offset slightly in velocity direction
+- Creates genuine motion blur, not position trails
+- Builds on: #1 (Trails), #68 (Velocity Mapping)
+- Different approach from circular buffer trails
+
+### 91. Hue-Shifted Ghost Particles
+- Dead particles leave spectral "ghost" at final position
+- Ghost hue shifts 30-60° from original
+- Ghost fades over 500-1000ms
+- Creates afterimage/phosphor display effect
+- Builds on: #71 (Ghost Echo), #2 (Color Shifting)
+- Adds depth without trail complexity
+
+### 92. Additive Glow Pass
+- Render particles to separate canvas with additive blend
+- Apply gaussian blur to glow layer
+- Composite glow behind crisp particle layer
+- Creates proper bloom without WebGL
+- Builds on: #4 (Visual Shaders), existing glow orbs
+- Performance: blur is fast with WebGL/OffscreenCanvas
+
+### 93. Flow Field Time Evolution
+- Current flow field is static noise grid
+- Animate the noise field itself (slow evolution)
+- Creates "river current" effect that shifts over time
+- Audio can push/sculpt the flow direction
+- Builds on: #17 (Flow Fields), #3 (Noise Texture)
+- Extends successful flow field implementation
+
+### 94. Frequency Landscape Topography
+- Visualize frequency bands as height map
+- Bass = valleys, treble = peaks
+- Particles flow along topographic lines
+- Creates equalizer-as-terrain effect
+- Builds on: #16 (Freq-Banded Emission), #43 (Gravity Wells)
+- New way to visualize audio spectrum
+
+### 95. Particle Trail Persistence Memory
+- Trails leave "impression" on canvas
+- Very slow fade (30+ seconds)
+- Hot spots where particles frequently travel glow brighter
+- Creates history visualization
+- Builds on: #1 (Trails), #71 (Ghosts)
+- Shows particle "world map" over time
+
+---
+
+### 🎵 Audio Evolution Ideas
+
+### 96. Voice Stealing for Melodic Layer
+- Melodic layer creates too many oscillators
+- Implement voice stealing: kill oldest note when at limit
+- Cap at 8-12 simultaneous voices
+- Prevents audio crackling/pops
+- Builds on: existing melodic layer
+- Critical for performance + audio quality
+
+### 97. LFO Destinations Expanded
+- Current: LFO → filter cutoff
+- New: LFO → oscillator detune, LFO → layer volume, LFO → pan
+- Combinations create richer motion
+- Visual: show LFO routing in small diagram
+- Builds on: existing LFO system
+- Expressive depth without new synthesis
+
+### 98. Tempo-Synced Rhythmic Layer
+- Rhythmic layer currently random/unpredictable
+- Add "percussion" mode: hits on quantized grid
+- User sets tempo (or uses detected)
+- Creates coherent rhythm
+- Builds on: #25 (Beat Detection), #51 (LFO Sync)
+- Makes rhythmic layer feel intentional
+
+### 99. Crossfade Between Waveforms
+- Smoothly morph between waveform types
+- Use additive synthesis blend: `output = sine * a + square * (1-a)`
+- Creates hybrid waveforms impossible in native oscillators
+- Builds on: #6 (Synthesis Variations)
+- Infinite waveform possibilities
+
+### 100. Subtle Bitcrush on Rhythmic Layer
+- Apply gentle bitcrusher to rhythmic only
+- Creates lo-fi accent without affecting drone/melody
+- 8-12 bit reduction, optional sample rate reduction
+- Builds on: #26 (Lo-Fi Mode), #48 (Tape Saturation)
+- Retro character for percussion
+
+---
+
+### ⌨️ UX Evolution Ideas
+
+### 101. Scroll Wheel Parameter Modulation
+- Hover over any slider, scroll to adjust
+- Shift+scroll = fine control
+- No clicking required
+- Builds on: existing hover controls
+- Speed + precision control
+
+### 102. Two-Axis Mouse Expression
+- Mouse X = pan position
+- Mouse Y = filter cutoff (or other param)
+- One hand controls two dimensions
+- Creates tactile "instrument" feel
+- Builds on: existing mouse interaction
+- Expressive real-time control
+
+### 103. Parameter Highlight on Hover
+- Hovering slider shows parameter name + current value
+- Tooltip-style popup near cursor
+- No need to memorize what each slider does
+- Builds on: existing hover system
+- Discovery + clarity improvement
+
+### 104. Keyboard Groups for Layers
+- Q/W/E = Drone/Melody/Rhythmic on/off
+- Shift+Q/W/E = exclusive mode (only that layer)
+- Visual indicator shows layer states
+- Builds on: #10 (Keyboard Shortcuts), existing layer toggles
+- Fast live performance control
+
+### 105. Double-Click Slider Reset
+- Double-click any slider to reset to default
+- Reset value shown briefly before returning
+- Quick way to baseline without menu
+- Builds on: #54 (Double-Tap Reset)
+- Muscle-memory friendly
+
+---
+
+### ⚡ Performance Ideas
+
+### 106. Trail Buffer Circular Array
+- Current trail implementation may reallocate
+- Use fixed-size circular buffer per particle
+- Prevents GC pauses, consistent memory
+- Builds on: #1 (Trails), #89 (Alpha Fix)
+- Foundation for reliable trails
+
+### 107. Canvas Layer Caching
+- Static elements (glow orbs) rendered to cached canvas
+- Only re-render when position changes
+- Composite cached + dynamic per frame
+- Builds on: #62 (Offscreen Canvas), #85 (Layer Compositing)
+- Reduces redundant rendering
+
+### 108. Frame Rate Adaptive Physics
+- If FPS < 30: reduce particle count, simplify flow field
+- If FPS > 55: gradually increase complexity
+- Smooth transitions, never jarring
+- Builds on: #35 (Adaptive Quality), #83 (Auto-Tune)
+- Set-and-forget optimization
+
+---
+
+### 🔗 Ideas Connecting Multiple Systems
+
+### 109. Flow Field Audio Modulation
+- Particle density in regions modulates local audio
+- Dense area = more reverb, sparse = dry
+- Creates spatial audio tied to visuals
+- Builds on: #63 (Audio-Visual Feedback), #17 (Flow Fields)
+- Immersive depth
+
+### 110. Beat Intensity → Trail Length
+- Strong beats = longer trails
+- Weak beats = short trails
+- Trails "breathe" with music
+- Builds on: #1 (Trails), #89 (Alpha Fix), #40 (Beat Flash)
+- Unified visual-rhythmic experience
+
+### 111. Mouse Trail → Audio Echo
+- Mouse movement leaves invisible trail
+- Particles touching trail trigger subtle audio blips
+- Spatialized based on trail position
+- Creates "drawing music" interaction
+- Builds on: #73 (Particle Attraction), #23 (Stereo Panning)
+- User as composer through movement
+
+### 112. Frequency Band → Parameter Lock
+- Assign each frequency band to lock a parameter
+- Bass = filter cutoff, mids = decay, treble = pitch
+- Creates persistent audio-visual binding
+- Build on: #65 (Frequency-to-Parameter Mapping)
+- Personalization through exploration
+
+---
+
+## 📋 Consolidated Priority List (Updated 2026-03-20)
+
+| # | Idea | Impact | Risk | Status |
+|---|------|--------|------|--------|
+| 1 | Trail Alpha Fix (#89) | High | Low | 🔴 NEW - Broken |
+| 2 | Flow Fields (#17) | High | Medium | ✅ Working |
+| 3 | Swarm Behavior (#39) | High | Medium | Pending |
+| 4 | Beat-Reactive Flash (#40) | Medium | Low | Pending |
+| 5 | Velocity Color Mapping (#68) | Medium | Low | Pending |
+| 6 | Sidechain Compression (#74) | High | Low | Pending |
+| 7 | Chord Mode (#77) | High | Medium | Pending |
+| 8 | Voice Stealing (#96) | High | Low | 🔴 NEW - Needed |
+| 9 | LFO Destinations (#97) | Medium | Low | 🔴 NEW |
+| 10 | Scroll Wheel Control (#101) | Medium | Low | 🔴 NEW |
+| 11 | Tempo-Synced Rhythm (#98) | High | Medium | 🔴 NEW |
+| 12 | Flow Field Evolution (#93) | High | Medium | 🔴 NEW |
