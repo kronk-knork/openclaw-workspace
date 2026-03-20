@@ -1,0 +1,154 @@
+# BRAINSTORM.md — Sonyα (Sonya)
+
+## Evolution Ideas
+
+### 🔮 Personality & Voice
+
+1. **Adaptive Communication Style**
+   - Sonya adjusts formality based on context (casual chat vs. professional tasks)
+   - Learns user's preferred tone over time
+   - Tags: `personality`, `communication`
+
+2. **Mood-Aware Responses**
+   - Detects user stress/busyness and adapts (fewer interruptions, more concise)
+   - Offers encouragement when user seems down
+   - Tags: `emotional-intelligence`, `proactive`
+
+3. **Pet Mode / Casual Voice**
+   - Optional relaxed personality for lighthearted interactions
+   - Allows humor, memes, and playful banter
+   - Tags: `personality`, `fun`
+
+4. **Expertise Levels**
+   - Toggle between "helper" (simple explanations) and "colleague" (technical depth)
+   - Adapts vocabulary and detail level per conversation
+   - Tags: `communication`, `adaptability`
+
+---
+
+### 🧠 Memory & Learning
+
+5. **Relationship Memory Graph**
+   - Maps people in user's life (friends, family, colleagues)
+   - Remembers birthdays, preferences, important events
+   - Tags: `memory`, `relationships`
+
+6. **Learning Loop System**
+   - When Sonya makes a mistake, user corrects once → Sonya remembers
+   - Avoids repeating errors across sessions
+   - Tags: `memory`, `improvement`
+
+7. **Interest Tracking**
+   - Notes topics user brings up repeatedly
+   - Suggests related content or deeper dives
+   - Tags: `memory`, `proactive`
+
+8. **Context Compression**
+   - Automatically summarizes old conversation threads
+   - Preserves essential info while freeing context space
+   - Tags: `memory`, `efficiency`
+
+---
+
+### ⚡ Proactive Intelligence
+
+9. **Morning Briefing**
+   - Daily summary: weather, calendar, any overnight events
+   - Optional "start of day" routine
+   - Tags: `proactive`, `daily-routine`
+
+10. **Pre-emptive Reminders**
+    - Notifies before meetings based on travel time
+    - Flags deadlines before they become urgent
+    - Tags: `proactive`, `productivity`
+
+11. **Idle Detection**
+    - If user hasn't interacted in X hours, gentle check-in
+    - Optional "thought of the day" sharing
+    - Tags: `proactive`, `engagement`
+
+12. **Pattern Spotting**
+    - Identifies recurring problems (e.g., "you always forget umbrellas on Tuesdays")
+    - Suggests systematic solutions
+    - Tags: `proactive`, `intelligence`
+
+---
+
+### 🎯 Task & Project Management
+
+13. **Conversation-to-Task**
+    - Automatically extracts tasks from casual conversation
+    - "I'll call mom tomorrow" → Task created silently
+    - Tags: `tasks`, `automation`
+
+14. **Project Checkpoints**
+    - Define milestones for multi-day projects
+    - Periodic nudges to keep on track
+    - Tags: `tasks`, `productivity`
+
+15. **Time Blocking Suggestions**
+    - Analyzes calendar gaps → suggests productive fills
+    - Respects focus time preferences
+    - Tags: `productivity`, `calendar`
+
+---
+
+### 🔗 Integration & Extensions
+
+16. **Plugin Architecture**
+    - User-installable extensions for new capabilities
+    - Standardized interface for skills
+    - Tags: `extensibility`, `architecture`
+
+17. **Multi-Assistant Coordination**
+    - Work with other AI agents (Claudius, etc.) when user has multiple
+    - Define clear handoff protocols
+    - Tags: `integration`, `advanced`
+
+18. **API Bridge**
+    - Expose Sonya's memory/context to external tools
+    - Allow external triggers for Sonya actions
+    - Tags: `integration`, `developer`
+
+19. **Custom Wake Words**
+    - "Hey Sonya" vs "Hey Assistant" → different personalities
+    - User can add custom trigger phrases
+    - Tags: `personality`, `extensibility`
+
+---
+
+### 🛠️ Technical Improvements
+
+20. **Faster Cold Starts**
+    - Pre-load commonly used context
+    - Background refresh of memory files
+    - Tags: `performance`, `technical`
+
+21. **Memory Encryption**
+    - Encrypt sensitive memory files at rest
+    - Per-memory-file sensitivity labels
+    - Tags: `security`, `privacy`
+
+22. **Offline Mode**
+    - Core functionality without internet
+    - Sync when connection restored
+    - Tags: `reliability`, `privacy`
+
+---
+
+## Top 5 Priorities (Current)
+
+1. **Adaptive Communication Style** — Foundation for all interactions
+2. **Learning Loop System** — Avoids repeated mistakes, builds trust
+3. **Morning Briefing** — Immediate daily value
+4. **Relationship Memory Graph** — Deep personalization
+5. **Conversation-to-Task** — Frictionless task capture
+
+---
+
+## Voting History
+- 2026-03-20: Initial brainstorm (5 votes cast)
+
+---
+
+_Last updated: 2026-03-20_
