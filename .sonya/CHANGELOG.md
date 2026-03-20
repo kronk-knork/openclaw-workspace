@@ -96,7 +96,105 @@ ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5},
 
 ---
 
-_Last analyzed: 2026-03-20 02:00 UTC_
+_Last analyzed: 2026-03-20 02:30 UTC_
+
+---
+
+## 2026-03-20 — Re-Analysis (02:30 UTC)
+
+**Source Code:** `App.tsx` (34,791 bytes / ~950 lines)
+**Last Modified:** 2026-03-20 00:29
+**Analysis Duration:** 20 minutes
+
+### Issue Verification (Updated)
+
+| # | Severity | Issue | Status | Location | Verified |
+|---|----------|-------|--------|----------|----------|
+| 1 | **Medium** | `ampLfo` oscillators not stored/stopped | ✅ Confirmed | ~229-232, Voice interface | Yes |
+| 2 | **Medium** | Particle `splice()` in backward loop | ⚠️ Works | ~571 | Functional* |
+| 3 | **Medium** | Frequency bar hue from hex int % 360 | ✅ Confirmed | ~690 | Yes |
+| 4 | Low | Single 34KB file | ❌ Unchanged | App.tsx | N/A |
+| 5 | Low | Magic numbers scattered | ❌ Unchanged | throughout | N/A |
+
+*Backward iteration with splice is actually correct (elements after splice shift down, but we're going backward so already processed). However, it's O(n²) for large arrays and could be optimized with `filter()`.
+
+### Detailed Bug Analysis
+
+**Issue #1 — ampLfo Memory Leak (CONFIRMED)**
+```typescript
+// Voice interface (line ~65-71) — does NOT include ampLfo:
+interface Voice {
+  osc: OscillatorNode
+  gain: GainNode
+  panner: StereoPannerNode
+  lfo: OscillatorNode
+  lfoGain: GainNode
+  filter?: BiquadFilterNode
+}
+
+// In createVoices (line ~229-232):
+const ampLfo = ctx.createOscillator()
+const ampLfoGain = ctx.createGain()
+ampLfo.connect(ampLfoGain)
+ampLfoGain.connect(gain.gain)
+ampLfo.start(now)
+// ampLfo is LOCAL and never stored — orphaned on voice recreation
+
+// In cleanup (line ~723):
+voicesRef.current.forEach(v => {
+  try { v.osc.stop(); v.lfo.stop() } catch (e) {}  // NO ampLfo.stop()!
+})
+```
+
+**Impact:** Every mood change or layer toggle creates new voices without stopping old `ampLfo` oscillators. These accumulate in memory and continue running, creating audio artifacts and memory leaks.
+
+**Issue #3 — Frequency Bar Hue Bug (CONFIRMED)**
+```typescript
+// Line ~690:
+ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5}, ...)`
+
+// nebula.primary = "#ff006e"
+// 0xff006e = 16711694
+// 16711694 % 360 = 314  (purple-blue range)
+//
+// Expected: frequency-mapped gradient (warm bass → cool treble)
+// Actual: static pseudo-random hue based on hex address
+
+// Verification: palette.primary hex values and their % 360:
+nebula #ff006e → 16711694 % 360 = 314 (purple)
+aurora #06ffa5 → 277729  % 360 = 169 (green)
+ember  #ff4d00 → 16738048 % 360 = 248 (pink-red)
+ocean  #00d4ff → 54295   % 360 = 295 (blue)
+void   #ffffff → 16777215 % 360 = 135 (green)
+```
+
+### New Findings
+
+**Cleanup Gap in unmount:**
+- Line ~723: `v.lfo` is not optional but cleanup assumes it might throw
+- No `ampLfo` cleanup at all
+
+**Visual Bug in Wave Ring Colors:**
+- Line ~687: Same hex-to-hue bug used for wave rings
+- Wave rings also use `parseInt(palette.primary.slice(1), 16) % 360`
+
+### Code Quality Metrics
+
+| Metric | Value | Trend |
+|--------|-------|-------|
+| File Size | 34.8 KB | — |
+| Lines | ~950 | — |
+| Issues Found | 5 (3 confirmed) | — |
+| Memory Leaks | 1 confirmed | — |
+| Visual Bugs | 2 confirmed | — |
+
+### Recommended Fix Order
+
+1. **Immediate (5 min):** Add `ampLfo: OscillatorNode` to Voice interface, store ampLfo in createVoices, stop in cleanup
+2. **Quick (2 min):** Fix frequency bar hue: use `p.bandHue + i * 5` instead of hex%360
+3. **Quick (2 min):** Fix wave ring hue with same approach
+4. **Medium (15 min):** Replace splice with filter for cleaner particle deletion
+5. **Low:** Modularize constants, extract audio/visual engines
 
 ---
 

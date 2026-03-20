@@ -61,4 +61,11 @@
 
 _Last updated: 2026-03-20 02:00 UTC_
 
-_Last analyzed: 2026-03-20 02:00 UTC (synth-app src/)_
+_Last analyzed: 2026-03-20 02:30 UTC (synth-app src/)_
+
+### Analysis Session Notes (02:30 UTC)
+- Confirmed ampLfo memory leak (medium severity)
+- Confirmed frequency bar hue bug (medium severity)
+- Found wave ring color bug (same root cause)
+- Particle splice is functional but inefficient
+- Recommended: fix cleanup order: ampLfo → hue bug → splice optimization

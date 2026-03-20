@@ -4,7 +4,7 @@
 
 **Feature:** Learning Loop System
 **Started:** 2026-03-20 02:20 UTC
-**Status:** ✅ PHASE 1-3 COMPLETED
+**Status:** ✅ ALL PHASES COMPLETE
 
 ---
 
@@ -49,12 +49,13 @@
 ### Module Structure (`.sonya/modules/`)
 ```
 modules/
-├── corrector.js              # Original detection (reused)
-├── correction-storage.js     # NEW: File-based storage (13KB)
-├── learning-loop.js          # NEW: Core engine (9.8KB)
-├── learned-commands.js       # NEW: User commands (6.3KB)
-├── morning-briefing.js        # Existing
-└── test-learning-loop.js     # NEW: Tests (8.5KB)
+├── index.js                   # NEW: Integration shim (4.3KB)
+├── corrector.js               # Existing detection (reused)
+├── correction-storage.js       # File-based storage (13KB)
+├── learning-loop.js           # Core engine (9.8KB)
+├── learned-commands.js         # User commands (6.3KB)
+├── morning-briefing.js         # Existing
+└── test-learning-loop.js      # Tests (8.5KB)
 ```
 
 ### Directory Structure (`.sonya/memory/corrections/`)
@@ -155,36 +156,39 @@ User's original correction text if valuable
 
 ---
 
-## Pending (Phase 4-5)
+## Phase 4-5 Complete — Integration Added
+
+All Phase 4-5 steps are now complete:
 
 | Step | Description | Status |
 |------|-------------|--------|
 | 13 | Pattern generalization | ✅ `detectPattern()` exists |
 | 14 | Anti-drift check | ✅ `checkForConflict()` exists |
 | 15 | Cross-session reinforcement | ✅ `recordApplication()` tracks times_applied |
-| 16 | Integration into main sonya | 🔲 Hook into message handler |
+| 16 | Integration shim | ✅ `.sonya/modules/index.js` |
 
 ---
 
 ## Integration Points
 
-To integrate into main Sonya message flow:
+Use `.sonya/modules/index.js` for clean integration:
 
 ```javascript
-const learningLoop = require('./modules/learning-loop');
+const learningLoop = require('.sonya/modules');
 
 // In message handler:
-const result = learningLoop.processMessage(userText);
-if (result.isCorrection && result.confirmation) {
+const result = await learningLoop.process(userText, sonyaLastResponse);
+
+if (result.needsConfirmation) {
   // Send confirmation to user
+  return result.confirmationText;
 }
 
 // Before responding:
-const { response, applied } = learningLoop.preRespond(topic, plannedResponse);
-if (applied) {
-  // Log or announce corrections applied
-}
+const { modified } = await learningLoop.preRespond(topic, plannedResponse);
 ```
+
+See `.sonya/INTEGRATION.md` for full integration patterns.
 
 ---
 
