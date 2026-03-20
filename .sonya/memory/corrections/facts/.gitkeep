@@ -1,0 +1,22 @@
+# Facts Corrections
+
+Corrections about specific facts, names, dates, and concrete information.
+
+## File Format
+```markdown
+---
+id: corr_YYYY-MM-DD_XXX
+category: facts
+topic: [extracted topic]
+wrong: [what was wrong]
+correct: [what it should be]
+created: YYYY-MM-DDTHH:mm:ssZ
+updated: YYYY-MM-DDTHH:mm:ssZ
+times_applied: 0
+last_applied: null
+context: [conversation context]
+---
+[Full user correction text if valuable]
+```
+
+---

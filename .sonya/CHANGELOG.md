@@ -96,19 +96,67 @@ ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5},
 
 ---
 
-_Last analyzed: 2026-03-20 01:30 UTC_
+_Last analyzed: 2026-03-20 02:00 UTC_
 
 ---
 
-## 2026-03-20 — Re-Analysis (01:30 UTC)
+## 2026-03-20 — Re-Analysis (02:00 UTC)
 
-**No source code changes detected since 01:00 analysis.**
+**Source Code:** `App.tsx` (34,791 bytes / ~950 lines)
+**Last Modified:** 2026-03-20 00:29
 
-All previously identified issues remain current:
-- `ampLfo` cleanup leak (line ~205)
-- O(n²) particle splice pattern (draw loop)
-- Frequency bar hue calculation bug (~line 490)
-- Single-file architecture (950 lines)
-- Magic numbers throughout
+### Code Changes Since Last Analysis
+- ⚠️ **File timestamp updated** (00:29) — no visible structural changes detected
+- All previously documented issues remain unfixed
 
-**Project Status:** Stable, functional — pending bug fixes
+### Re-confirmed Issues (Status Quo)
+
+| # | Severity | Issue | Status | Line |
+|---|----------|-------|--------|------|
+| 1 | **Medium** | `ampLfo` oscillators not stored/stopped on cleanup | ❌ Unchanged | ~205 |
+| 2 | **Medium** | Particle `splice()` in iteration loop (O(n²)) | ❌ Unchanged | draw loop |
+| 3 | **Medium** | Frequency bar hue = hex-int % 360 (not actual hue) | ❌ Unchanged | ~490 |
+| 4 | Low | Single 34KB file — needs modularization | ❌ Unchanged | App.tsx |
+| 5 | Low | Magic numbers (0.92, 100, 25, etc.) | ❌ Unchanged | throughout |
+
+### Quick Issue Verification
+
+**Issue #1 — ampLfo Leak:**
+```typescript
+// Line ~195-205 in createVoices():
+const ampLfo = ctx.createOscillator()
+const ampLfoGain = ctx.createGain()
+ampLfo.connect(ampLfoGain)
+ampLfoGain.connect(gain.gain)
+ampLfo.start(now)
+// ampLfo is never added to voicesRef.current — orphaned on voice recreation
+```
+
+**Issue #3 — Frequency Bar Hue Bug:**
+```typescript
+// Line ~490:
+ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5}, ...)`
+
+// nebula primary "#ff006e" → 0xff006e = 16711694
+// 16711694 % 360 = 314 (blue-purple range)
+// Expected: warm-to-cool gradient based on audio band
+// Actual: pseudo-random color based on hex address, not frequency
+```
+
+### Project Health Summary
+
+| Metric | Value | Notes |
+|--------|-------|-------|
+| File Size | 34.8 KB | Growing concern for single-file |
+| Dependencies | 4 runtime | simplex-noise, react, react-dom + types |
+| Last Touched | 2026-03-20 00:29 | Within last 2 hours |
+| Bugs Confirmed | 3 | All medium severity |
+| Tech Debt | 2 | Modularity, constants |
+
+### Recommended Actions
+
+1. **Immediate:** Fix ampLfo cleanup (memory leak on layer toggle)
+2. **Next sprint:** Batch particle deletion + frequency bar hue fix
+3. **Soon:** Extract constants, begin modularization
+
+**Project Status:** Functional but has confirmed memory leaks and visual bugs.

@@ -1,0 +1,23 @@
+# Patterns Corrections
+
+Generalized rules derived from multiple similar corrections.
+
+## File Format
+```markdown
+---
+id: pattern_YYYY-MM-DD_XXX
+category: patterns
+rule: [generalized rule description]
+derived_from:
+  - correction_id_1
+  - correction_id_2
+confidence: 0.0-1.0
+created: YYYY-MM-DDTHH:mm:ssZ
+updated: YYYY-MM-DDTHH:mm:ssZ
+times_applied: 0
+last_applied: null
+---
+[Rule explanation and scope]
+```
+
+---

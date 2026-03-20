@@ -2,31 +2,45 @@
 
 ## Execution Log
 
-**Feature:** Morning Briefing
-**Started:** 2026-03-20 01:50 UTC
-**Status:** ✅ PHASE 1-2 COMPLETED
+**Feature:** Learning Loop System
+**Started:** 2026-03-20 02:20 UTC
+**Status:** ✅ PHASE 1-3 COMPLETED
 
 ---
 
 ## Progress
 
-### Phase 1: Data Sources — COMPLETED ✅
+### Phase 1: Detection Engine — COMPLETED ✅
 
 | Step | Description | Status |
 |------|-------------|--------|
-| 1 | Weather integration | ✅ `fetchWeatherData()` using wttr.in |
-| 2 | Config system | ✅ `.sonya/config.json` with timezone, location, format |
-| 3 | Overnight events log | ✅ `.sonya/logs/overnight.md` |
-| 4 | Briefing log | ✅ `.sonya/logs/briefing-log.md` |
+| 1 | Create `correction-detector.js` module | ✅ Already existed (`.sonya/learned/corrector.js`) |
+| 2 | Define correction extraction logic | ✅ `parseCorrection()` with 10+ patterns |
+| 3 | Add context anchoring | ✅ Topic extraction via `TOPIC_PATTERNS` |
 
-### Phase 2: Briefing Engine — COMPLETED ✅
+### Phase 2: Memory Storage — COMPLETED ✅
 
 | Step | Description | Status |
 |------|-------------|--------|
-| 5 | Build `morning-briefing.js` module | ✅ Full module at `.sonya/modules/morning-briefing.js` |
-| 6 | Design briefing format | ✅ Standard/brief/detailed formats |
-| 7 | Add "skip" detection | ✅ `shouldSkipBriefing()`, `skipBriefing()` |
-| 8 | Format toggle | ✅ `setBriefingFormat()` |
+| 4 | Create directory structure | ✅ `.sonya/memory/corrections/{facts,preferences,procedures,patterns}/` |
+| 5 | Build `correction-storage.js` module | ✅ `.sonya/modules/correction-storage.js` (13KB) |
+| 6 | Implement correction file format | ✅ Markdown frontmatter format |
+
+### Phase 3: Application Layer — COMPLETED ✅
+
+| Step | Description | Status |
+|------|-------------|--------|
+| 7 | Build `learning-loop.js` core engine | ✅ `.sonya/modules/learning-loop.js` (9.8KB) |
+| 8 | Add preference injection | ✅ `applyCorrections()` + `preRespond()` |
+| 9 | Implement "teach me this" flow | ✅ `confirmCorrection()` generates user confirmation |
+
+### Phase 4: User Transparency — IN PROGRESS
+
+| Step | Description | Status |
+|------|-------------|--------|
+| 10 | Create `!learned` / `show corrections` command | ✅ `.sonya/modules/learned-commands.js` |
+| 11 | Add correction review — `!forget` | ✅ Implemented |
+| 12 | Log correction history | ✅ Stats tracking in `_index.json` |
 
 ---
 
@@ -35,96 +49,153 @@
 ### Module Structure (`.sonya/modules/`)
 ```
 modules/
-├── morning-briefing.js    # Core briefing engine
-└── test-briefing.js       # 10 passing tests
+├── corrector.js              # Original detection (reused)
+├── correction-storage.js     # NEW: File-based storage (13KB)
+├── learning-loop.js          # NEW: Core engine (9.8KB)
+├── learned-commands.js       # NEW: User commands (6.3KB)
+├── morning-briefing.js        # Existing
+└── test-learning-loop.js     # NEW: Tests (8.5KB)
+```
+
+### Directory Structure (`.sonya/memory/corrections/`)
+```
+memory/corrections/
+├── _index.json               # Master index + stats
+├── facts/                    # Literal fact corrections
+├── preferences/              # Style/communication preferences
+├── procedures/               # Intent mappings
+└── patterns/                # Generalized rules
 ```
 
 ### Config (`.sonya/config.json`)
 ```json
 {
-  "timezone": "America/New_York",
-  "briefing_time": "08:00",
-  "briefing_format": "standard",
-  "user_location": "New York",
-  "presence_modes": ["away", "dnd", "focus", "deep-focus"],
-  "skip_until": null,
-  "last_briefing": null,
-  "version": "1.0"
+  "learning_loop": {
+    "enabled": true,
+    "auto_apply": true,
+    "confirm_before_apply": false,
+    "generalization_threshold": 3,
+    "show_learned_on_request": true,
+    "correction_confirmations": true
+  }
 }
 ```
 
-### Core API Functions
-- `generateBriefing(format?)` — Main entry point
-- `generateStandardBriefing()` — Full briefing with all sections
-- `generateBriefBriefing()` — Condensed one-liner style
-- `generateDetailedBriefing()` — Extended format with headers
-- `fetchWeatherData(location)` — Weather from wttr.in
-- `readOvernightEvents()` — Parse overnight log
-- `addOvernightEvent(event)` — Append to overnight log
-- `shouldSkipBriefing()` — Check if skipped
-- `skipBriefing()` — Defer to next day
-- `setBriefingFormat(format)` — 'standard' | 'brief' | 'detailed'
-- `logBriefing(status, format, notes)` — Track deliveries
-- `loadConfig()` / `saveConfig()` — Config access
+---
 
-### Briefing Formats
+## Core API Functions
 
-**Standard:**
+### Detection (corrector.js)
+- `isCorrectionSignal(text)` — Detect correction language
+- `parseCorrection(text)` — Extract correction details
+- `extractTopic(text)` — Determine topic category
+
+### Storage (correction-storage.js)
+- `addCorrection(correction)` — Store new correction
+- `getAllCorrections()` — Get all corrections
+- `getByCategory(category)` — Filter by category
+- `getById(id)` / `getByTopic(topic)` — Lookup single
+- `removeCorrection(id)` — Delete correction
+- `recordApplication(id)` — Track usage
+- `generateSummary()` — Human-readable summary
+- `loadIntoMemory()` — For session injection
+
+### Learning Loop (learning-loop.js)
+- `isCorrection(text)` / `parseCorrection(text)` — Detection
+- `storeCorrection(correction)` — Storage
+- `learnFromCorrection(text)` — One-shot from text
+- `getRelevantCorrections(topic, context)` — Find applicable
+- `applyCorrections(topic, response)` — Apply to output
+- `confirmCorrection(correction)` — Generate confirmation
+- `whatILearned()` — Show learned material
+- `getStats()` — Learning statistics
+- `detectPattern()` — Pattern generalization
+- `checkForConflict(topic, action)` — Anti-drift check
+- `processMessage(text)` — Full integration
+
+### Commands (learned-commands.js)
+- `handleCommand(text)` — Route `!learned`, `!forget`, `!stats`, `!pattern`, `!learning`
+- `showLearned(category?)` — Display corrections
+- `forgetCorrection(idOrTopic)` — Remove one
+
+---
+
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `!learned` | Show all learned corrections |
+| `!learned <category>` | Show corrections by category (facts/preferences/procedures/patterns) |
+| `!forget <id\|topic>` | Remove a learned correction |
+| `!stats` | Show learning statistics |
+| `!pattern` | Check for detected patterns |
+| `!learning` | Show current config |
+| `!learning on/off` | Enable/disable learning |
+| `!learning auto on/off` | Toggle auto-apply |
+
+---
+
+## Correction File Format
+
+```markdown
+---
+id: corr_20260320_abc123
+category: preferences
+topic: date-format
+wrong: "DD/MM"
+correct: "MM/DD"
+created: 2026-03-20T02:20:00Z
+updated: null
+times_applied: 0
+last_applied: null
+context: "response to date query"
+---
+User's original correction text if valuable
 ```
-☀️ Good morning
-📍 New York: ⛅ Partly cloudy, 12°C (feels like 10°C)
-   💨 Wind: 15 km/h · 💧 Humidity: 65%
-📅 Today: 9am Standup · 2pm 1:1 · 5pm Close
-💡 Tip: Have a great day!
+
+---
+
+## Pending (Phase 4-5)
+
+| Step | Description | Status |
+|------|-------------|--------|
+| 13 | Pattern generalization | ✅ `detectPattern()` exists |
+| 14 | Anti-drift check | ✅ `checkForConflict()` exists |
+| 15 | Cross-session reinforcement | ✅ `recordApplication()` tracks times_applied |
+| 16 | Integration into main sonya | 🔲 Hook into message handler |
+
+---
+
+## Integration Points
+
+To integrate into main Sonya message flow:
+
+```javascript
+const learningLoop = require('./modules/learning-loop');
+
+// In message handler:
+const result = learningLoop.processMessage(userText);
+if (result.isCorrection && result.confirmation) {
+  // Send confirmation to user
+}
+
+// Before responding:
+const { response, applied } = learningLoop.preRespond(topic, plannedResponse);
+if (applied) {
+  // Log or announce corrections applied
+}
 ```
-
-**Brief:** `☀️ Good morning · ⛅ 12°C, Partly cloudy · 📅 Next: 9am Standup`
-
-**Detailed:** Full weather breakdown, 5-event list, overnight activity
-
----
-
-## Tests
-
-- **10/10 tests passing** (100%)
-- Config loading
-- Greeting generation
-- Weather fetching
-- Briefing generation (all formats)
-- Format switching
-- Overnight events
-- Skip functionality
-
----
-
-## Pending (Phase 3)
-
-| Step | Description | Notes |
-|------|-------------|-------|
-| 9 | Morning cron job | Need to set up `cron` for daily delivery |
-| 10 | Presence mode check | Integrate with presence system |
-| 11 | On-demand trigger | "brief me" command |
-| 12 | Delivery logging | Already stubbed, needs cron integration |
-
----
-
-## Pending (Phase 4 - Intelligence)
-
-| Step | Description |
-|------|-------------|
-| 13 | Travel time warnings |
-| 14 | Gap suggestions |
-| 15 | Pattern-based reminders |
 
 ---
 
 ## Notes
 
-- Uses wttr.in for weather (no API key needed)
-- File-based storage for simplicity
-- Modular design allows easy extension
-- `getGreeting()` uses hour-based logic (5am-noon=morning, etc.)
+- Uses existing `corrector.js` detection patterns (proven working)
+- File-based storage with Markdown frontmatter (human-readable)
+- Modular design — each component is independent
+- Config-driven behavior (enable/disable, thresholds)
+- Correction categories auto-inferred from topic/keywords
 
 ---
 
-_Last updated: 2026-03-20 02:05 UTC_
+_Last updated: 2026-03-20 02:45 UTC_

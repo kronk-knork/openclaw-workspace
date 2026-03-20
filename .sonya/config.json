@@ -1,1 +1,18 @@
-{"timezone":"America/New_York","briefing_time":"08:00","briefing_format":"standard","user_location":"New York","presence_modes":["away","dnd","focus","deep-focus"],"skip_until":null,"last_briefing":null,"version":"1.0"}
+{
+  "timezone": "America/New_York",
+  "briefing_time": "08:00",
+  "briefing_format": "standard",
+  "user_location": "New York",
+  "presence_modes": ["away", "dnd", "focus", "deep-focus"],
+  "skip_until": null,
+  "last_briefing": null,
+  "learning_loop": {
+    "enabled": true,
+    "auto_apply": true,
+    "confirm_before_apply": false,
+    "generalization_threshold": 3,
+    "show_learned_on_request": true,
+    "correction_confirmations": true
+  },
+  "version": "1.0"
+}

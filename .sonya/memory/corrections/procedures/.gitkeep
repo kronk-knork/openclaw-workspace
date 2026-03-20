@@ -1,0 +1,23 @@
+# Procedures Corrections
+
+Corrections that define how to perform tasks or interpret user requests.
+
+## File Format
+```markdown
+---
+id: corr_YYYY-MM-DD_XXX
+category: procedures
+topic: [procedure name]
+intent_mapping:
+  user_says: [what user said]
+  user_means: [what they actually wanted]
+created: YYYY-MM-DDTHH:mm:ssZ
+updated: YYYY-MM-DDTHH:mm:ssZ
+times_applied: 0
+last_applied: null
+context: [conversation context]
+---
+[Full user correction text if valuable]
+```
+
+---

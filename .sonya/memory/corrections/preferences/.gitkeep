@@ -1,0 +1,22 @@
+# Preferences Corrections
+
+Corrections about style, communication preferences, and behavioral patterns.
+
+## File Format
+```markdown
+---
+id: corr_YYYY-MM-DD_XXX
+category: preferences
+topic: [topic like tone, format, detail-level]
+wrong: [what was wrong/old behavior]
+correct: [correct behavior/preference]
+created: YYYY-MM-DDTHH:mm:ssZ
+updated: YYYY-MM-DDTHH:mm:ssZ
+times_applied: 0
+last_applied: null
+context: [conversation context]
+---
+[Full user correction text if valuable]
+```
+
+---

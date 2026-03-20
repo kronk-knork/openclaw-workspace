@@ -5,6 +5,7 @@
   "scripts": {
     "build": "echo 'No build step required - JavaScript modules are ready'",
     "test": "node .sonya/modules/test-briefing.js && node .sonya/learned/test-corrector.js",
+    "test:learning": "node .sonya/modules/test-learning-loop.js",
     "test:briefing": "node .sonya/modules/test-briefing.js",
     "test:corrector": "node .sonya/learned/test-corrector.js",
     "briefing": "node .sonya/modules/morning-briefing.js"
