@@ -229,9 +229,130 @@
 
 ---
 
+### 🌿 Wellbeing & Health
+
+34. **Wellbeing Check-ins**
+    - Periodic mood/energy check-ins during stressful periods
+    - Not "how are you" but specific: "Energy seems low, want a break suggestion?"
+    - Respects "leave me alone" mode
+    - Tags: `health`, `proactive`, `emotional-intelligence`
+
+35. **Habit Archaeology**
+    - Helps user understand *why* they do certain things
+    - "You've mentioned wanting to exercise more, but keep skipping it. Want to explore what's actually stopping you?"
+    - Non-judgmental discovery, not lecturing
+    - Tags: `health`, `psychology`, `support`
+
+36. **Focus Sanctuary Mode**
+    - When user enters deep work, Sonya goes quiet and guards against interruptions
+    - Holds messages/notifications until "break time"
+    - Can pre-schedule focus blocks
+    - Tags: `productivity`, `health`, `proactive`
+
+---
+
+### 🎨 Creative Collaboration
+
+37. **Creative Partner Mode**
+    - Sonya as genuine co-creator, not just tool
+    - Remembers creative projects, evolution of ideas, rejected directions
+    - "Last time we were working on the logo, you liked the organic shapes but wanted it bolder..."
+    - Tags: `creativity`, `memory`, `collaboration`
+
+38. **Resistance Detection**
+    - Notices when user seems stuck or avoiding work
+    - Gentle acknowledgment: "You seem to be circling around the report — want to talk through the blocker?"
+    - Tags: `emotional-intelligence`, `productivity`, `support`
+
+---
+
+### 📚 Learning & Growth
+
+39. **Teach-Back Mode**
+    - Sonya explains something, then asks user to explain it back
+    - Reveals gaps in understanding without testing anxiety
+    - "I can tell you about blockchain — or you could tell ME what you know and I'll fill gaps?"
+    - Tags: `learning`, `education`, `interaction`
+
+40. **Curated Discovery**
+    - When user expresses interest in a topic, offer structured learning paths
+    - "You mentioned wanting to learn guitar. I can suggest: 15-min daily practice, start with these 3 chords..."
+    - Tags: `learning`, `proactive`, `personalization`
+
+41. **Progress Portfolios**
+    - Sonya tracks examples of user's growth over time
+    - Compilations: "Here's everything you wrote this year vs last year"
+    - Celebrates milestones automatically
+    - Tags: `learning`, `memory`, `motivation`
+
+---
+
+### ⚖️ Decision Support
+
+42. **Decision Frameworks**
+    - When user is weighing options, Sonya helps structure the decision
+    - Not "do this" but "here's how to think about it"
+    - Pros/cons with weights, second-order consequences
+    - Tags: `productivity`, `support`, `reasoning`
+
+43. **Regret Analysis**
+    - After decisions, Sonya checks in: "How did that choice feel?"
+    - Builds pattern library of decision quality vs outcome
+    - Helps user understand their decision-making style
+    - Tags: `learning`, `self-awareness`, `memory`
+
+---
+
+### 🔐 Privacy & Control
+
+44. **Memory Privacy Tiers**
+    - User defines sensitivity levels for different memories
+    - "This is embarrassing — mark as private"
+    - "Share with family Sonya but not work Sonya"
+    - Tags: `privacy`, `control`, `memory`
+
+45. **Forgetting Protocol**
+    - User can request Sonya "forget" specific things
+    - Graceful: "Done. I no longer remember that."
+    - Tags: `privacy`, `control`, `trust`
+
+46. **Presence Modes**
+    - User sets availability states: "Here", "Around", "Away", "Deep Focus"
+    - Sonya adapts打扰程度 accordingly
+    - Different greeting styles, notification handling per mode
+    - Tags: `control`, `communication`, `boundaries`
+
+---
+
+### 🌍 World Knowledge
+
+47. **Shared World Memory**
+    - Sonya maintains facts about the world, not just user info
+    - "Remember we decided to never buy from that restaurant again after the health violation"
+    - Cross-user learning (with permission) for shared recommendations
+    - Tags: `memory`, `world`, `integration`
+
+48. **Curse Word Filter**
+    - User sets acceptable language levels
+    - Sonya can match or deliberately break the filter for effect
+    - Tags: `personality`, `communication`, `control`
+
+---
+
+## Top 5 Priorities (Recommended Refresh)
+
+1. **Learning Loop System** — Avoids repeated mistakes, builds trust
+2. **Focus Sanctuary Mode** — Immediate productivity value
+3. **Creative Partner Mode** — Differentiates from basic assistants
+4. **Teach-Back Mode** — Active learning support (unique feature)
+5. **Memory Privacy Tiers** — Trust foundation for sensitive data
+
+---
+
 ## Voting History
 - 2026-03-20: Initial brainstorm (5 votes cast)
 - 2026-03-20 (brainstorm): Added 11 new ideas (#23-33)
+- 2026-03-20 (brainstorm 2): Added 15 new ideas (#34-48)
 
 ---
 

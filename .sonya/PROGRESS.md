@@ -17,6 +17,7 @@
 - [ ] Particle system: batch deletion optimization
 - [ ] Frequency bar hue extraction bug
 - [ ] Brainstorm evolution (2026-03-20): 11 new ideas added (#23-33)
+- [ ] Brainstorm evolution 2 (2026-03-20): 15 new ideas added (#34-48)
 
 ## Phase Shift Candidates
 - From: Audio-visual Synthesizer (synth-app)
