@@ -1,0 +1,15 @@
+{
+  "name": "sonya",
+  "version": "1.0.0",
+  "description": "Sonyα (Sonya) - AI Companion with proactive memory",
+  "scripts": {
+    "build": "echo 'No build step required - JavaScript modules are ready'",
+    "test": "node .sonya/modules/test-briefing.js && node .sonya/learned/test-corrector.js",
+    "test:briefing": "node .sonya/modules/test-briefing.js",
+    "test:corrector": "node .sonya/learned/test-corrector.js",
+    "briefing": "node .sonya/modules/morning-briefing.js"
+  },
+  "dependencies": {
+    "uuid": "^9.0.0"
+  }
+}
