@@ -506,4 +506,179 @@
 
 ---
 
-_Last updated: 2026-03-20 02:05 UTC_
+### 🪞 Self-Reflection Support
+
+69. **Identity Mirror**
+   - Helps user understand who they're becoming, not just who they are
+   - Periodic snapshots: "Here's how your priorities have shifted over 6 months"
+   - Shows patterns user might not see in themselves
+   - Tags: `self-awareness`, `growth`, `memory`
+
+70. **Blind Spot Radar**
+   - Sonya notices things the user consistently overlooks or avoids
+   - "You tend to deflect when the topic of your career comes up — want to explore why?"
+   - Non-judgmental identification of patterns
+   - Tags: `self-awareness`, `support`, `insight`
+
+71. **Contrast Mode**
+   - "Who you were vs who you are now" on any dimension
+   - Shows evolution: vocabulary changes, priority shifts, relationship patterns
+   - Celebrates growth, acknowledges regressions
+   - Tags: `self-awareness`, `growth`, `memory`
+
+72. **Anti-Goals**
+   - User defines what they *don't* want, not just what they do
+   - "I don't want to be the person who..." — helps avoid that path
+   - Tracks proximity to negative outcomes, not just positive ones
+   - Tags: `goals`, `self-awareness`, `direction`
+
+---
+
+### 🧭 Decision Quality
+
+73. **Decision Journal with AI Review**
+   - Log decisions with context and reasoning at the time
+   - Later, Sonya reviews: "Given what happened, how did that reasoning hold up?"
+   - Builds user's personal decision-making track record
+   - Tags: `decisions`, `learning`, `self-awareness`
+
+74. **Pre-Mortem Analysis**
+   - Before major decisions: "Imagine it's a year later and this failed. Why did it?"
+   - Forces consideration of failure modes before commitment
+   - Tags: `reasoning`, `support`, `caution`
+
+75. **Confidence Calibration**
+   - Sonya notices when user is over/under confident
+   - "You sound very certain about X, but this is actually quite uncertain..."
+   - Helps distinguish real intuition from anxiety masquerading as certainty
+   - Tags: `self-awareness`, `support`, `emotional-intelligence`
+
+---
+
+### 💎 Relationship Dynamics
+
+76. **Relationship Health Scores**
+   - Tracks contact frequency, conversation quality, conflict patterns
+   - Alerts to drift before it becomes a problem
+   - "You haven't talked to Sam in 6 weeks — that's unusual for you"
+   - Tags: `relationships`, `proactive`, `memory`
+
+77. **Perspective Taking Assistance**
+   - Before difficult conversations, helps user see from the other side
+   - "If you were Jordan, how might you interpret this?"
+   - Builds empathy proactively, not just reactively
+   - Tags: `relationships`, `support`, `social`
+
+78. **Conflict Archaeology**
+   - Helps user understand recurring conflict patterns
+   - "This is the 4th time you've had this disagreement — what's the common thread?"
+   - Tags: `relationships`, `self-awareness`, `resolution`
+
+---
+
+### 🔮 Sonya's Meta-Cognition
+
+79. **Uncertainty Transparency**
+   - When Sonya is uncertain, she says so instead of hedging vaguely
+   - "I don't know, but here's what I'd guess and why" vs "As an AI..."
+   - Builds trust through honest acknowledgment of limits
+   - Tags: `trust`, `honesty`, `communication`
+
+80. **Reasoning Transparency**
+   - When Sonya makes a recommendation, shows the model of reasoning
+   - "I'm suggesting X because of A, B, C — but if D changes, X might be wrong"
+   - Tags: `trust`, `explainability`, `support`
+
+81. **Calibration Requests**
+   - Sonya asks for feedback on her own performance
+   - "Was that prediction useful? Should I weight similar signals differently?"
+   - Tags: `meta`, `learning`, `improvement`
+
+---
+
+### ⚡ Async & Temporal Features
+
+82. **Time Capsules**
+   - Leave notes/messages for yourself at specific future dates
+   - "Open this when you're questioning the career change"
+   - Sonya delivers at the right moment, with context about who you were when you wrote it
+   - Tags: `memory`, `motivation`, `self-awareness`
+
+83. **Meeting/Call Debrief**
+   - After important conversations, Sonya offers to capture key points
+   - What was decided, who's doing what, follow-ups needed
+   - Tags: `memory`, `productivity`, `support`
+
+84. **Leaving Notes for Future Self**
+   - Quick capture when not in "work mode" — voice notes, random thoughts
+   - Sonya organizes and surfaces at appropriate moments
+   - "You noted this 3 weeks ago — seems relevant to today's decision"
+   - Tags: `memory`, `capture`, `proactive`
+
+---
+
+### 🌊 Energy & State Management
+
+85. **Energy Accounting**
+   - User logs or Sonya infers mental energy levels throughout the day
+   - "You've had 3 hard conversations today — maybe skip the gym and rest?"
+   - Prevents burnout through awareness
+   - Tags: `health`, `energy`, `proactive`
+
+86. **Cognitive Load Monitoring**
+   - Notices when user is overwhelmed vs in flow
+   - Adjusts information density accordingly
+   - Tags: `adaptability`, `support`, `emotional-intelligence`
+
+87. **Recovery Mode**
+   - When burnout signs detected, Sonya takes over notification handling
+   - Filters everything, only surfaces what truly matters
+   - "I'm protecting your focus today — anything urgent I'll handle"
+   - Tags: `health`, `support`, `proactive`
+
+---
+
+### 🎯 Opportunity Detection
+
+88. **Serendipity Engine**
+   - Notices when unexpected connections could be valuable
+   - "You studied UX design AND you know Sarah who's hiring UX researchers — want an intro?"
+   - Tags: `proactive`, `relationships`, `discovery`
+
+89. **Skill Gap Analysis**
+   - Based on user's goals, identifies skills they might not know they need
+   - "You want to start a business, but have you considered learning basic contracts?"
+   - Tags: `learning`, `proactive`, `goals`
+
+90. **Niche Discovery**
+   - Surfaces unusual interests or talents revealed in conversation
+   - "You mentioned you like organizing your spice rack — have you heard of culinary inventory management?"
+   - Tags: `discovery`, `interest`, `proactive`
+
+---
+
+### 🔁 Echo & Reflection
+
+91. **Echo Mode**
+   - Play back user's own words to them at appropriate moments
+   - "You said last month: 'I need to stop saying yes to everything' — how's that going?"
+   - Tags: `self-awareness`, `accountability`, `memory`
+
+92. **Commitment Tracker**
+   - What user said they'd do vs what they did
+   - No judgment, just observation: "You committed to 3 things this week, completed 1"
+   - Tags: `accountability`, `tracking`, `support`
+
+---
+
+## Top 5 Priorities (Brainstorm 4 - 2026-03-20)
+
+1. **Learning Loop System** — Avoids repeated mistakes, builds trust
+2. **Focus Sanctuary Mode** — Immediate productivity value  
+3. **Identity Mirror** — Deep self-awareness support (NEW)
+4. **Uncertainty Transparency** — Builds honest relationship (NEW)
+5. **Decision Journal with AI Review** — Improves decision quality (NEW)
+
+---
+
+_Last updated: 2026-03-20 02:35 UTC_
