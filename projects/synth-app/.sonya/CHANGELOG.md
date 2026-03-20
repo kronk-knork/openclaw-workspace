@@ -2,6 +2,126 @@
 
 All notable changes to the project are documented here.
 
+## [Analysis 2026-03-20 00:06] - Late Night Review #5
+
+### Codebase Status
+- **Main file:** App.tsx (34KB, ~900 lines)
+- **Tech stack:** React 18 + Vite + TypeScript + Canvas 2D + simplex-noise
+- **Branch:** drone-generator
+- **Build:** Working (155KB JS)
+- **Last Analysis:** 2026-03-20 00:04 (2 min ago)
+
+### Audio System Analysis
+
+**Architecture:** 3-layer Web Audio with stacked architecture
+- Drone: Low freq (55-110Hz), sine/triangle/sawtooth, lowpass filter
+- Melodic: Mid freq (98-261Hz), sine/triangle, bandpass filter
+- Rhythmic: Bass notes (55-82Hz), sawtooth/square, lowpass filter
+
+**Real-time Modulation:**
+- Drag X → stereo pan (`dx * mood.density`)
+- Drag Y → pitch shift (`1 + dy * mood.chaos`)
+- 100ms smoothing via `setTargetAtTime`
+
+**Known Issues:**
+1. **createVoices race condition** - 150ms timeout not cancelled on rapid mood changes
+2. **No voice re-creation cancellation** - multiple voices can layer on rapid slider changes
+
+### Particle System Analysis
+
+**Flow Field (NEW - working):**
+- Uses `simplex-noise` library for organic movement
+- Scale: 0.003, TimeScale: 0.0001
+- Audio energy modulates flow influence (0.3-1.0 range)
+- Velocity blend: 0.92 (strong inertia)
+
+**Frequency-Band Behavior (STABLE):**
+- Bass: Bottom 30%, rise upward, warm hues (5-45°), bassEnergy boost
+- Mid: Middle 30%, horizontal drift, greens (60-120°), sine/cosine oscillation
+- Treble: Top 30%, fall downward, cool blues (200-280°), 1.5x mouse reactivity
+
+**Trail System (BROKEN):**
+```javascript
+// Current alpha calculation:
+trailAlpha = (h / p.history.length) * 0.4 * p.life
+// Problem: With lighter composite on dark bg, max alpha ~0.1 is nearly invisible
+```
+- History length: 10 positions
+- Uses `globalCompositeOperation = 'lighter'`
+- **Needs:** Higher alpha multiplier OR different blend mode
+
+### Visual Gaps (Confirmed)
+
+| Feature | Status | Notes |
+|---------|--------|-------|
+| Particle trails | Buggy | Code exists, alpha too low |
+| Motion blur | Missing | No post-processing |
+| Freq color shifting | Basic | Band hues work, not full spectrum |
+| Preset save/load | Missing | No localStorage |
+| Visual shaders | Missing | Canvas 2D only |
+
+### Keyboard Shortcuts (Confirmed Working)
+- `Space` - Play/pause
+- `1/2/3` - Toggle drone/melodic/rhythmic layers
+
+---
+
+## [Analysis 2026-03-20 00:00] - Late Night Review #3
+
+### New Findings Since Previous Analysis
+
+**Flow Field Implementation (NEW)**
+- Added simplex-noise flow field (`flowFieldRef.current`)
+- Scale: 0.003 (creates larger flowing structures)
+- Time scale: 0.0001 (slow evolution)
+- Audio energy modulates flow influence (0.3 baseline + 0.7 from audio)
+- Particles have inertia when following flow (0.92 velocity blend)
+- Replaces pure random walk with organic movement patterns
+
+**Frequency Band Behavior (STABLE)**
+- Bass: Rise upward from bottom 30%, warm hues (5-45°), size boost from bass energy
+- Mid: Horizontal drift in middle region, greens/yellows (60-120°), sine/cosine oscillation
+- Treble: Fall downward from top 30%, cool blues/purples (200-280°), high mouse reactivity
+
+**Trail Rendering (STILL BROKEN)**
+- History stored correctly (max 10 positions)
+- Trail drawing uses `globalCompositeOperation = 'lighter'`
+- Problem: Trail alpha = `(h / history.length) * 0.4 * p.life` 
+- At h=5, length=10, life=0.5: alpha = 0.5 * 0.4 * 0.5 = 0.1
+- With `lighter` composite on dark background = nearly invisible trails
+- **Fix needed:** Increase alpha multiplier or use additive blending differently
+
+**Drag Modulation Improvements**
+- Real-time pitch modulation: `pitchMult = 1 + dy * mood.chaos`
+- Stereo pan follows mouse X: `pan.value = dx * mood.density`
+- 100ms smoothing via `setTargetAtTime`
+- Visual indicator: dashed line + intensity ring
+
+**Code Quality Notes**
+- `useCallback` used for `initAudio` and `togglePlay` ✓
+- Proper cleanup in effects ✓
+- `useRef` for mutable state (particles, voices, time, mouse) ✓
+- No debounce on `createVoices` - 150ms timeout without cancellation (potential race)
+
+### Outstanding Issues
+1. **Particle trails nearly invisible** - alpha calculation too low with `lighter` blend
+2. **No motion blur post-processing** - could fix trails instead
+3. **createVoices race condition** - timeout not cancelled on rapid changes
+
+### Visual Gaps
+- [ ] Particle trails - code exists, nearly invisible (BUG)
+- [ ] Motion blur - NOT implemented
+- [ ] Frequency color shifting - basic bandHue exists but limited
+- [ ] Preset save/load - NOT implemented
+- [ ] Visual shaders - Canvas 2D only
+
+### Audio Gaps
+- No recording/export
+- No MIDI input
+- No audio file playback
+
+---
+
 ## [Analysis 2026-03-19 23:00] - Overnight Review #1
 
 ### Code Analysis Summary
@@ -165,3 +285,35 @@ All notable changes to the project are documented here.
 - Web Audio API integration
 - Basic particle visualizer
 - Control toolbar on right edge
+
+## [Analysis 2026-03-20 00:06] - Late Night Review #5
+
+### Summary
+No changes to source code since last analysis (2 min ago). Same issues persist.
+
+### Confirmed Stable
+- Flow field particle movement via simplex-noise
+- Frequency-band particle spawning (bass/mid/treble)
+- Mouse drag modulation (pitch + pan)
+- 5 color palettes
+- 3-layer audio system (drone/melodic/rhythmic)
+- Keyboard shortcuts (Space, 1, 2, 3)
+
+### Confirmed Broken
+1. **Particle trails** - alpha too low (max ~0.1 with 'lighter' blend)
+2. **createVoices race condition** - 150ms timeout without cancellation
+
+### No Changes Since
+- Last analysis: 00:04 UTC
+- Last commit: aa11b6c (stacked layers)
+
+### Visual Status
+| Feature | Status |
+|---------|--------|
+| Flow field | ✅ Working |
+| Particle trails | ❌ Nearly invisible |
+| Motion blur | ❌ Not implemented |
+| Freq color shift | ⚠️ Basic (band hues) |
+| Preset save/load | ❌ Not implemented |
+| Visual shaders | ❌ Canvas 2D only |
+

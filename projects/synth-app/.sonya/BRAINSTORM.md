@@ -948,3 +948,209 @@ These are bigger-picture concepts that would require significant architecture ch
 | 10 | Scroll Wheel Control (#101) | Medium | Low | 🔴 NEW |
 | 11 | Tempo-Synced Rhythm (#98) | High | Medium | 🔴 NEW |
 | 12 | Flow Field Evolution (#93) | High | Medium | 🔴 NEW |
+---
+
+## 🆕 NEW Ideas (2026-03-20 - Swarm Intelligence & Emergent Systems)
+
+### 🌊 Visual Evolution Ideas
+
+**113. Particle Shadow Casting**
+- Particles cast soft shadows based on simulated light source
+- Light position can be audio-driven or static
+- Shadows add "implied depth" without 3D
+- Builds on: #17 (Flow Fields), #22 (Glow Orb Source)
+
+**114. Breath-Synchronized Global Pulse**
+- All particles pulse in size together on simulated "breath"
+- Breath rate tied to detected tempo or free-running
+- Creates meditative, living quality
+- Builds on: #51 (LFO Sync), #25 (Beat Detection)
+
+**115. Particle Constellation Networks**
+- Particles form temporary line connections when near each other
+- Creates star-map / constellation aesthetic
+- Connection opacity based on proximity + audio energy
+- Builds on: #46 (Constellation Mode), #39 (Swarm)
+
+**116. Chromatic RGB Split Trails**
+- Each particle renders as separate R, G, B circles
+- Slight position offset creates chromatic aberration effect
+- Intensity increases with treble energy
+- Builds on: #21 (Chromatic Aberration), #89 (Trail Alpha Fix)
+
+**117. Frequency Mandala Visualization**
+- Particles arranged in circular mandala pattern
+- Radial position = frequency, angle = phase
+- Audio input creates rotating, breathing mandala
+- Builds on: #41 (Polar Coordinate), #122 (Harmonic Series)
+
+### 🎵 Audio Evolution Ideas
+
+**118. Generative Melody Grammar**
+- Instead of random note selection, use weighted grammar
+- Tensions resolve, phrases have structure
+- Creates "composed" rather than "random" melodies
+- Builds on: #77 (Chord Mode), #52 (Cross-Layer Modulation)
+
+**119. Resonant Body Simulation**
+- Each frequency band "excites" corresponding visual particles
+- Bass = slow large movement, treble = fast jitter
+- Sympathetic resonance between audio and visual
+- Builds on: #16 (Frequency-Banded), #68 (Velocity Color)
+
+**120. Convolution Reverb Expansion**
+- Add algorithmic reverb with size/density controls
+- Large hall, small room, plate, shimmer presets
+- Pre-delay + decay envelope shaping
+- Builds on: #47 (Convolution Reverb), existing filter effects
+
+**121. Frequency Masking Visualizer**
+- Visual representation of FFT where masked bands dim
+- Shows what you "hear" not just what's present
+- Creates audio perception visualization
+- Builds on: #25 (Beat Detection), existing FFT analysis
+
+### ⌨️ UX Evolution Ideas
+
+**122. MIDI Polyphonic Expression**
+- Map MIDI pitch to particle color
+- Velocity maps to particle size or trail length
+- Channel aftertouch modulates glow intensity
+- Builds on: #53 (MIDI Learn), #68 (Velocity Color)
+
+**123. Audio Input → Live Performance Mode**
+- Accept microphone input for real-time analysis
+- Accept line-in for processing external audio
+- Sonya becomes reactive visual instrument
+- Builds on: #9 (Audio Input), entire visual system
+
+**124. Effect Chain Presets**
+- Saveable effect routing configurations
+- "Lo-Fi Hip Hop", "Ambient Wash", "Techno Pump"
+- Quick-switch between different moods
+- Builds on: #7 (Preset System), existing effects
+
+**125. Radial Gesture Recording**
+- Draw circular gestures to create parameter automations
+- Orbit controls in circular motion
+- Captured gestures loop as living patterns
+- Builds on: #66 (Saveable Gestures), #11 (Gestures)
+
+### ⚡ Performance Ideas
+
+**126. Particle Quadtree Optimization**
+- Spatial partitioning using quadtree data structure
+- O(log n) neighbor lookups instead of O(n²)
+- Enables dense swarms without slowdown
+- Builds on: #33 (Spatial Partitioning), #39 (Swarm)
+
+**127. Predictive Particle Recycling**
+- Anticipate particle death and pre-allocate replacements
+- Seamless lifecycle without frame drops
+- Maintains consistent particle count
+- Builds on: #61 (Object Pooling), #106 (Trail Buffer)
+
+**128. FFT Frame Decimation**
+- Run FFT every 2-4 frames, interpolate values
+- Reduces analysis CPU by 75%+
+- Visuals smooth between actual samples
+- Builds on: existing FFT, #35 (Adaptive Quality)
+
+**129. Canvas Composite Batching**
+- Batch similar composite operations
+- Group particles by blend mode
+- Single composite pass per blend type
+- Builds on: #85 (Layer Compositing), #92 (Additive Glow)
+
+### 🔗 Ideas Connecting Multiple Systems
+
+**130. Tempo Extraction → Global Grid**
+- Detect tempo from rhythmic audio automatically
+- ALL events quantize to this grid (visual + audio)
+- Creates locked rhythmic coherence
+- Builds on: #25 (Beat Detection), #98 (Tempo-Synced Rhythm)
+
+**131. Swarm Intelligence in Flow Field**
+- Particles use boids rules (cohesion/alignment/separation)
+- BUT confined within flow field vectors
+- Natural emergent behavior within structured field
+- Builds on: #17 (Flow Fields), #39 (Swarm Behavior)
+
+**132. Harmonic Interval → Color Harmony**
+- Musical intervals mapped to color relationships
+- Perfect fifth = complementary hue, major third = analogous
+- Sonya's palette shifts based on active chord/melody
+- Creates audio-visual coherence
+- Builds on: #2 (Frequency Color), #77 (Chord Mode)
+
+**133. Particle Density → Acoustic Space**
+- Particle density in regions modulates reverb/delay
+- Dense swarm = more reverb, sparse = dry
+- Particles "fill" the virtual acoustic space
+- Builds on: #120 (Reverb Expansion), #63 (Audio-Visual Feedback)
+
+**134. Mouse Gesture → Visible Trail**
+- Mouse leaves glowing trail as you move
+- Trail interacts with particles (attract/repel)
+- Creates collaborative user-particle artwork
+- Builds on: #73 (Mouse Attraction), #1 (Trails)
+
+**135. Beat Synced Parameter Snapshots**
+- On each detected beat, capture all parameter values
+- Interpolate between beat-snapshots over the bar
+- Creates "sampled" evolution instead of continuous
+- Builds on: #40 (Beat Flash), #25 (Beat Detection)
+
+---
+
+## 🎯 Top 5 Priorities (Updated 2026-03-20 00:10)
+
+### Priority 1: Trail Alpha Fix (#89) 🔴 CRITICAL
+- Currently broken - alpha too low with 'lighter' composite
+- Fix: use `globalAlpha` with exponential decay curve
+- Immediate visual win, low risk
+- Blocks: #90 (Motion Blur), #110 (Beat-Trail Intensity)
+
+### Priority 2: Voice Stealing (#96) 🔴 CRITICAL
+- Melodic layer creates too many oscillators
+- Causes audio crackling/pops at high note rates
+- Cap at 8-12 voices with oldest-first stealing
+- Stability + performance fix
+
+### Priority 3: Beat-Reactive Visual Effects (#40 + #72)
+- Flash + radial burst on detected beats
+- Creates "heartbeat" feel to visuals
+- High impact, low risk
+- Builds on working flow fields
+
+### Priority 4: Swarm Intelligence in Flow Field (#131) 🆕
+- Add cohesion/alignment/separation to flow-field particles
+- Creates organic emergent flocking within structured field
+- High visual impact, medium complexity
+- Next evolution of successful flow field feature
+
+### Priority 5: Tempo Extraction → Global Grid (#130) 🆕
+- Detect tempo from audio, quantize everything to grid
+- Unifies visual + audio rhythm
+- Creates professional musical coherence
+- Major usability improvement over random timing
+
+---
+
+## 📋 Consolidated Priority List (Updated 2026-03-20 00:10)
+
+| # | Idea | Impact | Risk | Status |
+|---|------|--------|------|--------|
+| 1 | Trail Alpha Fix (#89) | High | Low | 🔴 CRITICAL - Broken |
+| 2 | Voice Stealing (#96) | High | Low | 🔴 CRITICAL - Needed |
+| 3 | Beat-Reactive Flash (#40) | Medium | Low | Pending |
+| 4 | Swarm in Flow Field (#131) | High | Medium | 🆕 NEW |
+| 5 | Tempo Global Grid (#130) | High | Medium | 🆕 NEW |
+| 6 | Radial Burst (#72) | Medium | Low | Pending |
+| 7 | Velocity Color (#68) | Medium | Low | Pending |
+| 8 | Sidechain (#74) | High | Low | Pending |
+| 9 | Chord Mode (#77) | High | Medium | Pending |
+| 10 | LFO Destinations (#97) | Medium | Low | Pending |
+| 11 | MIDI Learn (#53) | Medium | Low | Pending |
+| 12 | Effect Chain Presets (#124) | High | Low | 🆕 NEW |
+
