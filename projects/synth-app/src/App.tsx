@@ -484,7 +484,7 @@ function App() {
       
       // Update and draw particles
       const particles = particlesRef.current
-      const maxHistoryLength = 10
+      const maxHistoryLength = 25
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i]
         
@@ -556,22 +556,35 @@ function App() {
           continue
         }
         
-        // Draw particle trail with band-specific hue
+        // Draw particle trail with exponential alpha decay
+        // Uses globalAlpha for proper transparency instead of relying on composite modes
         if (p.history.length > 1) {
           ctx.save()
           ctx.globalCompositeOperation = 'lighter'
+          
+          const baseAlpha = 0.2  // Higher base alpha for visible trails
+          const decayRate = 0.85  // Exponential decay constant
+          
           for (let h = 0; h < p.history.length; h++) {
             const histPoint = p.history[h]
-            const trailAlpha = (h / p.history.length) * 0.4 * p.life
+            // Exponential decay: older points (lower h) fade faster
+            // age = how many frames since this point was created
+            const age = p.history.length - h - 1
+            const alpha = baseAlpha * Math.pow(decayRate, age) * p.life
             const trailSize = p.size * p.life * (0.3 + (h / p.history.length) * 0.7)
             
-            ctx.beginPath()
-            ctx.arc(histPoint.x, histPoint.y, trailSize, 0, Math.PI * 2)
-            ctx.fillStyle = `hsla(${p.bandHue}, 80%, 60%, ${trailAlpha})`
-            ctx.shadowBlur = 10
-            ctx.shadowColor = palette.glow
-            ctx.fill()
+            // Only draw if alpha is visible
+            if (alpha > 0.01) {
+              ctx.globalAlpha = alpha
+              ctx.beginPath()
+              ctx.arc(histPoint.x, histPoint.y, trailSize, 0, Math.PI * 2)
+              ctx.fillStyle = `hsla(${p.bandHue}, 80%, 60%, 1)`
+              ctx.shadowBlur = 10
+              ctx.shadowColor = palette.glow
+              ctx.fill()
+            }
           }
+          ctx.globalAlpha = 1  // Reset alpha
           ctx.restore()
         }
         
