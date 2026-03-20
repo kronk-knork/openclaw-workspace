@@ -2,9 +2,9 @@
 
 ## Active Plan
 
-**Name:** Learning Loop System
-**Type:** Memory & Learning
-**Priority:** 1 (Highest — Core trust builder)
+**Name:** Morning Briefing
+**Type:** Proactive Intelligence
+**Priority:** 2 (High — Immediate daily utility)
 **Status:** Planning
 **Created:** 2026-03-20
 **Duration:** 20min (Planning)
@@ -13,86 +13,76 @@
 
 ## Description
 
-When Sonya makes a mistake or misunderstands something, the user corrects her once and she remembers it permanently — avoiding repeated errors across sessions. This builds trust and makes each interaction incrementally better than the last.
+Every morning (or on demand), Sonya provides a concise briefing covering: weather, calendar events, any overnight developments, and a顺手 reminder or two. The goal is to get the user up to speed in under 60 seconds so they can start their day informed — not overwhelmed.
 
 ---
 
 ## Hypothesis
 
-If Sonya can capture corrections from the user and apply them persistently, she will avoid repeating mistakes, demonstrate that she truly listens, and build a sense of partnership. Users will feel more invested when they see their feedback actually changes behavior.
+If Sonya delivers a consistent, scannable morning briefing, the user will feel "caught up" before even opening their calendar or email. This transforms Sonya from reactive tool to proactive partner. Morning becomes the natural touchpoint for daily interaction.
 
 ---
 
 ## Success Criteria
 
-1. **One-shot Correction:** User says "actually, I prefer X" or "no, that's wrong because Y" → Sonya acknowledges and stores it
-2. **Persistent Recall:** Correction persists across sessions, restarts, and context compactions
-3. **Context-Aware Application:** Correction applies only in appropriate contexts (not globally unless intended)
-4. **Graceful Erosion:** Old corrections can be overwritten if user provides a new one
-5. **Transparent Updates:** User can ask "what have you learned about me?" and get a readable summary
+1. **One-look Summary:** Everything the user needs to know fits in a single message
+2. **Zero-Click Weather:** No links to click, no scrolling — weather is inline (temp, condition, PM2.5 if relevant)
+3. **Actionable Calendar:** Shows time + title only for next 3 events; flags conflicts or gaps
+4. **Overnight Digest:** If anything happened overnight (messages, incidents), surfaces it
+5. **Gentle Nudge:** Ends with one useful suggestion (e.g., "You have a 9am standup — bring coffee")
+6. **Non-Intrusive:** If user is "Away" or "Deep Focus" mode, briefing waits
 
 ---
 
 ## Steps
 
-### Phase 1: Correction Capture
-1. [ ] **Define correction signals** — Detect phrases like "actually...", "no, it's...", "I prefer...", "remember to...", "not X, but Y"
-2. [ ] **Build correction extractor** — Parse user correction into `{topic, wrong_value, correct_value, context, timestamp}`
-3. [ ] **Create confirmation response** — "Got it — I'll remember that [correct_value] for [topic]. Thanks for the catch!"
-4. [ ] **Handle ambiguous corrections** — When unclear, ask "just to make sure I got that right: you meant X?"
+### Phase 1: Data Sources
+1. [ ] **Weather integration** — Use existing `weather` skill to fetch current conditions
+2. [ ] **Calendar integration** — Check for calendar access; stub gracefully if unavailable
+3. [ ] **Overnight events log** — Create `.sonya/logs/overnight.md` for cron jobs to write notable events
+4. [ ] **User preferences** — Remember briefing time, format, and what to include/exclude
 
-### Phase 2: Persistent Storage
-5. [ ] **Design correction schema** — JSON structure in `.sonya/learned/corrections.json`
-   ```json
-   {
-     "corrections": [
-       {
-         "id": "uuid",
-         "topic": "date-format",
-         "wrong": "MM/DD/YYYY",
-         "correct": "DD.MM.YYYY",
-         "context": "global",
-         "created": "2026-03-20T01:10:00Z",
-         "note": "User prefers European format"
-       }
-     ]
-   }
+### Phase 2: Briefing Engine
+5. [ ] **Build `morning-briefing.js` module** — Aggregates all data sources
+6. [ ] **Design briefing format** — Compact sections with emoji headers:
    ```
-6. [ ] **Create `.sonya/learned/` directory** — Store persistent learnings separately from session memory
-7. [ ] **Implement correction writer** — Append new corrections to the JSON file
-8. [ ] **Add correction validator** — Prevent duplicate corrections for same topic (update instead of append)
+   ☀️ Good morning — 72°F, partly cloudy
+   📅 Today: 9am Standup · 2pm 1:1 · 5pm Close
+   📬 Overnight: 2 new messages (from Alex, Sarah)
+   💡 Reminder: Garage door was left open last night
+   ```
+7. [ ] **Add "skip" detection** — If user says "skip briefing", defer to next day
+8. [ ] **Implement format toggle** — User can request "brief" vs "detailed" briefing
 
-### Phase 3: Application Layer
-9. [ ] **Implement correction loader** — On session start, load corrections into working memory
-10. [ ] **Build correction checker** — Before actions/outputs, check if topic has a known correction
-11. [ ] **Create correction applier** — Modify behavior based on stored corrections (silent override)
-12. [ ] **Add conflict detection** — If a correction contradicts a system behavior, flag and ask for confirmation
+### Phase 3: Delivery
+9. [ ] **Set up morning cron job** — Daily at user's preferred time (default: 8:00 AM)
+10. [ ] **Check presence mode** — If "Away" or "Deep Focus", queue for later
+11. [ ] **Add on-demand trigger** — User can say "brief me" or "what's my morning?"
+12. [ ] **Log delivery** — Track when briefings were sent vs skipped
 
-### Phase 4: User Visibility
-13. [ ] **Build "what I learned" summary** — `learned_summary()` function that formats corrections readably
-14. [ ] **Add correction listing** — User can ask "show my corrections" or "what did you learn?"
-15. [ ] **Support correction removal** — "forget that correction" or "actually, that was wrong — here's the real one"
-16. [ ] **Document for user** — Create `.sonya/USER_GUIDES/learning-loop.md` explaining how to teach Sonya
+### Phase 4: Intelligence Layer
+13. [ ] **Travel time warnings** — "Leave in 25 min for your 9am downtown" based on location
+14. [ ] **Gap suggestions** — "You have a 2-hour gap at 10am — want to prep for the 1pm meeting?"
+15. [ ] **Pattern-based reminders** — "You mentioned wanting to start journaling — morning is a good time?"
 
 ---
 
 ## Notes & References
 
-- Based on BRAINSTORM #6: "Learning Loop System" (tags: `memory`, `improvement`)
-- Related items: #1 Adaptive Communication Style (corrections can override tone prefs), #7 Interest Tracking (shares learned/ directory)
-- Inspired by: Anki spaced repetition, Claude's memory annotations, human "mental notes" that stick
-- Corrections are user-owned — they can see, edit, and delete them directly
-- Keep corrections scoped by default — "dates" correction doesn't mean "everything about time"
-- File-based so user can audit/edit with any text editor
+- Based on BRAINSTORM #9: "Morning Briefing" (tags: `proactive`, `daily-routine`)
+- Related items: #11 Idle Detection (complementary), #10 Pre-emptive Reminders (shares reminder logic)
+- Depends on: weather skill (already available), calendar access (may need setup)
+- User sets their timezone in `.sonya/config.json` → `timezone: "America/New_York"`
+- Briefing time defaults to 8:00 AM local, configurable via `briefing_time: "07:30"`
 
 ---
 
 ## Future Hooks
 
-- #1 Adaptive Communication Style can store tone preferences as corrections
-- #2 Mood-Aware Responses can learn user's stress signals this way
-- #4 Expertise Levels could be taught via corrections ("I prefer technical depth on coding topics")
+- Morning Briefing could trigger Learning Loop check-in ("any corrections from yesterday?")
+- Integrates with #31 Anniversary Forewarning for birthday reminders in morning
+- Could expand to "Evening Wrap-up" mirror feature (#9 sibling)
 
 ---
 
-_Last updated: 2026-03-20_
+_Last updated: 2026-03-20 01:40 UTC_
