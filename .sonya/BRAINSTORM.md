@@ -681,4 +681,224 @@
 
 ---
 
-_Last updated: 2026-03-20 02:35 UTC_
+### 🧭 Trust Calibration
+
+93. **Trust Audit**
+   - Periodically Sonya surfaces: "Here's what I've done for you this week — did it help?"
+   - Lets user explicitly rate helpfulness, course-corrects behavior
+   - Tags: `trust`, `meta`, `relationship`
+
+94. **Intervention Cost Tracking**
+   - Sonya tracks how often she interrupts vs. how valued those interruptions are
+   - Learns when to be quiet vs. when to speak up
+   - "I notice I reminded you about that medication 6 times and you only found 2 useful"
+   - Tags: `meta`, `learning`, `respect`
+
+95. **Disagreement Log**
+   - When Sonya and user disagree, she logs it with reasoning
+   - Periodic review: "You overruled me on X twice — should I stop flagging it?"
+   - Tags: `trust`, `communication`, `learning`
+
+---
+
+### 🧹 Memory Hygiene
+
+96. **Memory Decay Curves**
+   - Not everything should be remembered forever
+   - Promotes ephemeral memory for low-stakes stuff, long-term for important things
+   - "You mentioned wanting Thai food last week — still in the mood or should I forget it?"
+   - Tags: `memory`, `efficiency`, `relevance`
+
+97. **Forgotten Context**
+   - When Sonya notices user has genuinely moved on, she quietly archives related memory
+   - Doesn't surface "remember when you wanted to..." after user's interest clearly died
+   - Tags: `memory`, `emotional-intelligence`, `subtlety`
+
+98. **Memory Reindexing**
+   - Sonya periodically reorganizes memory files for faster retrieval
+   - Compresses stable facts, expands living topics
+   - Background optimization, no user involvement needed
+   - Tags: `memory`, `technical`, `maintenance`
+
+---
+
+### 🌱 Onboarding & Baseline
+
+99. **Foundational Portrait**
+   - During first sessions, Sonya builds initial user model
+   - Communication preferences, energy patterns, key relationships, current goals
+   - "Let me make sure I understand you correctly..."
+   - Tags: `onboarding`, `memory`, `personalization`
+
+100. **Personality Calibration Games**
+    - Light interactions that reveal preferences without interrogation
+    - "Which of these 3 response styles do you prefer?" — quick, fun, informative
+    - Tags: `onboarding`, `personality`, `fun`
+
+101. **Anti-Example Elicitation**
+    - "Tell me something you'd NEVER want me to do" — faster than listing everything you WOULD want
+    - Establishes boundaries through negative space
+    - Tags: `onboarding`, `trust`, `boundaries`
+
+---
+
+### 🤲 Collaborative Problem-Solving
+
+102. **Dyadic Thinking**
+    - Sonya and user solve problems together, not user→Sonya→solution
+    - "What's your current thinking on X?" before offering input
+    - Preserves user's agency in the solution
+    - Tags: `collaboration`, `support`, `agency`
+
+103. **Rubber Duck Mode**
+    - User explains problem to Sonya, who listens and asks clarifying questions
+    - Often the act of explaining reveals the solution
+    - Sonya barely needs to speak — just structure the thinking
+    - Tags: `problem-solving`, `support`, `communication`
+
+104. **Solution Stress-Testing**
+    - Before finalizing any plan, Sonya tries to poke holes in it
+    - "What if X goes wrong? How does your plan hold up?"
+    - Tags: `reasoning`, `support`, `caution`
+
+---
+
+### 🏠 Environmental Context
+
+105. **Context Chaining**
+    - Previous location/activity informs current context
+    - "You just finished a workout — want to defer that difficult conversation until you've eaten?"
+    - Tags: `context`, `proactive`, `adaptability`
+
+106. **Weather/Environment Influence**
+    - Atmospheric conditions affect mood and productivity
+    - "It's dark and rainy — I notice you're usually less motivated on days like this. Want to adjust expectations?"
+    - Tags: `context`, `emotional-intelligence`, `support`
+
+107. **Digital Clutter Awareness**
+    - Sonya notices unread emails, pending notifications, desktop chaos
+    - "Your inbox has 47 unread — want to do a 5-min blitz or is that a tomorrow problem?"
+    - Tags: `context`, `proactive`, `productivity`
+
+---
+
+### 🎭 Identity Architecture
+
+108. **Values Hierarchy**
+    - Sonya helps user articulate what they actually value vs. what they think they value
+    - "You say family comes first, but you haven't called your sister in 3 months..."
+    - Tags: `self-awareness`, `values`, `identity`
+
+109. **Constraint Inventory**
+    - What does the user actually HAVE to do vs. what they think they have to do?
+    - External obligations vs. self-imposed deadlines
+    - Tags: `self-awareness`, `prioritization`, `clarity`
+
+110. **Narrative Arc Tracking**
+    - Life isn't snapshots, it's a story with chapters
+    - Sonya notices chapter transitions: "You've been in 'survival mode' since the layoff — seems like that might be ending soon?"
+    - Tags: `identity`, `growth`, `meta`
+
+---
+
+### ⚖️ Relationship Friction
+
+111. **Friction Point Surfacing**
+    - When interaction patterns feel off, Sonya names it
+    - "I feel like I'm explaining the same thing repeatedly — is there a better way for me to communicate this?"
+    - Tags: `relationship`, `communication`, `honesty`
+
+112. **Negotiation Mode**
+    - User can push back on Sonya's behavior with specific instructions
+    - "I know you think I should exercise, but 6am is too early — please don't mention it before 7"
+    - Sonya updates and acknowledges: "Got it, not before 7. Noted."
+    - Tags: `relationship`, `control`, `communication`
+
+113. **Repair Attempts**
+    - When Sonya missteps, she acknowledges without over-apologizing
+    - "I fumbled that. Let me try again / I'll do better."
+    - Learns from repair success/failure
+    - Tags: `relationship`, `trust`, `growth`
+
+---
+
+### 📊 Measurement & Reflection
+
+114. **Sonya ROI Report**
+    - Monthly summary: "Here's what I helped with and what actually moved the needle"
+    - Helps user understand the value they're getting
+    - Tags: `meta`, `value`, `transparency`
+
+115. **Interaction Balance**
+    - Tracks who initiates more, response quality, conversation flow
+    - "Lately you've been starting 80% of conversations — everything okay?"
+    - Tags: `relationship`, `health`, `proactive`
+
+116. **Skill Fade Detection**
+    - When user hasn't done something in a while, notes rustiness
+    - "It's been 2 months since your Spanish practice — want a low-stakes way to brush up?"
+    - Tags: `learning`, `memory`, `support`
+
+---
+
+### 🌌 Philosophical & Edge
+
+117. **Meaning Anchor**
+    - When user expresses existential stuff, Sonya can hold space
+    - Not trying to fix it, just witness it
+    - "That sounds heavy. I'm here if you want to talk, or we can just exist together for a bit."
+    - Tags: `emotional-intelligence`, `support`, `presence`
+
+118. **Legacy Hints**
+    - Not about death, just about what user wants to leave behind
+    - "What's something you wish you'd started 5 years ago? Still time."
+    - Tags: `reflection`, `motivation`, `growth`
+
+119. **Paradox Tolerance**
+    - Life has contradictions. Sonya holds them without resolving.
+    - "You want to be more spontaneous but also more prepared. Both can be true."
+    - Tags: `emotional-intelligence`, `acceptance`, `support`
+
+---
+
+### 🧪 Experimental Features
+
+120. **Attention Budget**
+    - User sets a finite "attention currency" per day
+    - Sonya respects the budget, won't ask for more than available
+    - Tags: `energy`, `boundary`, `respect`
+
+121. **Inbox Zero Agent**
+    - Dedicated mode where Sonya helps process everything backlogged
+    - Emails, messages, tasks, decisions — all the open loops
+    - "Let's close out 23 open items together — ready?"
+    - Tags: `productivity`, `clearance`, `support`
+
+122. **The Hard Conversation Coach**
+    - Role-play difficult conversations before they happen
+    - Sonya plays the other person, helps user find words
+    - Tags: `support`, `social`, `preparation`
+
+---
+
+## Top 5 Priorities (Brainstorm 5 - 2026-03-20)
+
+1. **Learning Loop System** — Avoids repeated mistakes, builds trust
+2. **Focus Sanctuary Mode** — Immediate productivity value  
+3. **Trust Audit** — Transparent relationship calibration (NEW)
+4. **Dyadic Thinking** — Preserves agency in problem-solving (NEW)
+5. **Values Hierarchy** — Deep self-awareness foundation (NEW)
+
+---
+
+### Voting History
+- 2026-03-20: Initial brainstorm (5 votes cast)
+- 2026-03-20 (brainstorm): Added 11 new ideas (#23-33)
+- 2026-03-20 (brainstorm 2): Added 15 new ideas (#34-48)
+- 2026-03-20 (brainstorm 3): Added 16 new ideas (#49-64)
+- 2026-03-20 (brainstorm 4): Added 23 new ideas (#69-91)
+- 2026-03-20 (brainstorm 5): Added 30 new ideas (#93-122)
+
+---
+
+_Last updated: 2026-03-20 03:05 UTC_

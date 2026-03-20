@@ -96,7 +96,70 @@ ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5},
 
 ---
 
-_Last analyzed: 2026-03-20 02:30 UTC_
+_Last analyzed: 2026-03-20 03:00 UTC_
+
+---
+
+## 2026-03-20 — Re-Analysis (03:00 UTC)
+
+**Source:** `App.tsx` (34,791 bytes / ~950 lines)
+**Time:** 2026-03-20 03:00 UTC
+
+### Status: All Issues Confirmed Unfixed
+
+| # | Severity | Issue | Status | Lines |
+|---|----------|-------|--------|-------|
+| 1 | **Medium** | `ampLfo` oscillators leak (never stored/stopped) | ❌ Unchanged | 234-240, 739 |
+| 2 | Low | Particle `splice()` in backward loop | ✅ Functional* | ~547 |
+| 3 | **Medium** | Frequency bar hue = hex-int % 360 | ❌ Unchanged | ~699 |
+| 4 | **Medium** | Wave ring hue = hex-int % 360 (same bug) | ❌ Unchanged | ~670 |
+
+*Backward iteration with splice is actually correct O(n) — elements shift after splice but we're iterating backward so already-processed indices aren't affected. Confirmed at line ~547: `for (let i = particles.length - 1; i >= 0; i--)`
+
+### Verified Code Evidence
+
+**Issue #1 — ampLfo Memory Leak (CONFIRMED)**
+```typescript
+// Line 234-240: ampLfo created but never stored
+const ampLfo = ctx.createOscillator()
+const ampLfoGain = ctx.createGain()
+ampLfo.connect(ampLfoGain)
+ampLfoGain.connect(gain.gain)
+ampLfo.start(now)
+// ampLfo is LOCAL — never added to Voice or voicesRef.current
+
+// Line 739: Cleanup doesn't stop ampLfo
+voicesRef.current.forEach(v => {
+  try { v.osc.stop(); v.lfo.stop() } catch (e) {}
+  // Missing: ampLfo.stop()
+})
+```
+
+**Issue #3 & #4 — Hue from Hex % 360 (CONFIRMED)**
+```typescript
+// Line 670: Wave rings
+ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360}, ...)`
+
+// Line 699: Frequency bars  
+ctx.strokeStyle = `hsla(${parseInt(palette.primary.slice(1), 16) % 360 + i * 5}, ...)`
+```
+
+### Analysis Summary
+
+| Metric | Value |
+|--------|-------|
+| File Size | 34.8 KB |
+| Last Modified | 2026-03-20 00:29 |
+| Time Since Last Analysis | 30 minutes |
+| Issues Remaining | 3 (2 unfixed medium, 1 low) |
+| New Issues Found | 1 (wave ring hue) |
+
+### Fix Priority Remains
+
+1. **Immediate:** Fix ampLfo leak — add `ampLfo` to Voice interface, store reference, stop in cleanup
+2. **Quick:** Fix frequency bar hue (line 699) — use `180 + i * 5` or palette-derived hue
+3. **Quick:** Fix wave ring hue (line 670) — same approach
+4. **Low:** Particle splice is fine as-is (confirmed correct pattern)
 
 ---
 
