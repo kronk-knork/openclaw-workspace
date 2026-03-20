@@ -16,17 +16,16 @@
 - **Plan:** Read BRAINSTORM.md, select top priority, fill PLAN.md
 - **Implement:** Read PLAN.md, execute, fill EXECUTE.md, commit
 
-## Analysis Summary (2026-03-20 00:06)
+## Analysis Summary (2026-03-20 00:30)
 
 ### Key Findings
-1. **No changes since last analysis** (2 min ago)
-2. **Flow field working** - organic particle movement via simplex-noise
-3. **Particle trails still broken** - alpha calculation too low with 'lighter' composite
-4. **Frequency bands working** - bass/mid/treble with distinct behaviors
-5. **Build healthy** - 155KB JS, dev server on port 5173
+1. **Trail alpha FIX COMMITTED** - Exponential decay (0.85 rate), base alpha 0.2
+2. **Flow field working** - simplex-noise organic movement
+3. **Frequency bands working** - bass/mid/treble with distinct behaviors
+4. **Build healthy** - 159KB JS, 13KB CSS
 
 ### Top Issues (Priority Order)
-1. Trail alpha fix (easy fix, high impact)
+1. ~~Trail alpha fix~~ ✅ Fixed in commit `8086e0f`
 2. createVoices race condition (medium fix)
 3. Motion blur (complex, low priority)
 

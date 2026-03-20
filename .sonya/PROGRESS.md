@@ -13,9 +13,18 @@
 - [x] Top 5 priorities identified
 
 ## In Progress
-- [ ] Personality design and tuning
-- [ ] Memory system implementation
-- [ ] Core interaction patterns
+- [ ] Audio engine: fix ampLfo cleanup leak
+- [ ] Particle system: batch deletion optimization
+- [ ] Frequency bar hue extraction bug
+- [ ] Brainstorm evolution (2026-03-20): 11 new ideas added (#23-33)
+
+## Phase Shift Candidates
+- From: Audio-visual Synthesizer (synth-app)
+- To: Adaptive AI Companion with proactive memory
+
+## Phase Shift
+**Current:** Audio-visual Synthesizer (synth-app)
+**Note:** Sonya concept evolved — now an interactive generative art piece
 
 ## TODO
 

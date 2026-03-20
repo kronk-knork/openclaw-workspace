@@ -146,8 +146,92 @@
 
 ---
 
+---
+
+### 🌱 Growth & Reflection
+
+23. **Micro-Reflections**
+   - Quick 30-second end-of-task reflections instead of only daily deep ones
+   - "What went well? Anything to remember?" after completing tasks
+   - Tags: `reflection`, `learning`, `efficiency`
+
+24. **Absence Learning**
+   - When user returns after being away, Sonya proactively catches up on what happened
+   - "Welcome back! A few things happened while you were out..."
+   - Tags: `memory`, `proactive`, `context`
+
+25. **Preference Transparency**
+   - Sonya occasionally shares what she's learned about the user (with permission)
+   - Creates self-awareness: "I've noticed you tend to be more productive in mornings"
+   - Tags: `memory`, `relationship`, `transparency`
+
+---
+
+### 💬 Communication Depth
+
+26. **Conversation Depth Modes**
+   - User can set "surface / medium / deep" mode for entire sessions
+   - Surface = quick answers, minimal context; Deep = thorough, reflective
+   - Tags: `communication`, `control`, `adaptability`
+
+27. **Gentle Pushback**
+   - Sonya can respectfully disagree or flag concerns before executing
+   - "That seems to contradict your stated goal of... should I proceed anyway?"
+   - Tags: `personality`, `trust`, `safety`
+
+28. **Silence Comfort**
+   - When user goes quiet for days, a simple "thinking of you" without asking anything
+   - No reply expected, just presence
+   - Tags: `emotional-intelligence`, `proactive`, `relationship`
+
+---
+
+### 🎓 Skill Evolution
+
+29. **Skill Crystallization**
+   - When user asks Sonya to do something complex repeatedly, she offers to formalize it
+   - "Would you like me to remember this as a reusable skill?"
+   - Tags: `learning`, `automation`, `memory`
+
+30. **Procedural Memory**
+   - Sonya remembers *how* to do things for the user, not just *what*
+   - "You usually like your reports formatted this way..."
+   - Tags: `memory`, `learning`, `automation`
+
+---
+
+### 📅 Anticipation & Forewarning
+
+31. **Anniversary Forewarning**
+   - Announces upcoming important dates (birthdays, holidays) days in advance
+   - "Reminder: Sarah's birthday is in 3 days. Want me to help plan?"
+   - Tags: `proactive`, `relationships`, `memory`
+
+32. **Context Horizon**
+   - Sonya maintains a "horizon" of what user is currently focused on
+   - Prioritizes that context, avoids surfacing unrelated information
+   - Tags: `memory`, `focus`, `efficiency`
+
+33. **Emotional Memory Replay**
+   - When user seems down, Sonya can surface past positive moments/achievements
+   - "I remember when you finished that project last month — you were proud of it"
+   - Tags: `emotional-intelligence`, `memory`, `support`
+
+---
+
+## Top 5 Priorities (Revised)
+
+1. **Learning Loop System** — Avoids repeated mistakes, builds trust
+2. **Morning Briefing** — Immediate daily value
+3. **Skill Crystallization** — Turns repetition into automation
+4. **Relationship Memory Graph** — Deep personalization foundation
+5. **Conversation Depth Modes** — User control over interaction style
+
+---
+
 ## Voting History
 - 2026-03-20: Initial brainstorm (5 votes cast)
+- 2026-03-20 (brainstorm): Added 11 new ideas (#23-33)
 
 ---
 

@@ -2,67 +2,55 @@
 
 All notable changes to the project are documented here.
 
-## [Analysis 2026-03-20 00:06] - Late Night Review #5
+## [Analysis 2026-03-20 00:30] - Late Night Review #6
 
 ### Codebase Status
-- **Main file:** App.tsx (34KB, ~900 lines)
+- **Main file:** App.tsx (35KB, ~900+ lines)
 - **Tech stack:** React 18 + Vite + TypeScript + Canvas 2D + simplex-noise
 - **Branch:** drone-generator
-- **Build:** Working (155KB JS)
-- **Last Analysis:** 2026-03-20 00:04 (2 min ago)
+- **Build:** Working (159KB JS, 13KB CSS)
+- **Last Analysis:** 2026-03-20 00:06 (24 min ago)
 
-### Audio System Analysis
+### 🔄 Changes Since Last Analysis
 
-**Architecture:** 3-layer Web Audio with stacked architecture
-- Drone: Low freq (55-110Hz), sine/triangle/sawtooth, lowpass filter
-- Melodic: Mid freq (98-261Hz), sine/triangle, bandpass filter
-- Rhythmic: Bass notes (55-82Hz), sawtooth/square, lowpass filter
+**TRAIL ALPHA FIX COMMITTED** ✅
+- Commit: `8086e0f Fix trail alpha with exponential decay`
+- Implemented exponential decay instead of linear fade
+- Base alpha raised from ~0.1 to 0.2
+- Decay rate: 0.85 (older points fade faster)
+- Uses `ctx.save()`/`ctx.restore()` for proper alpha scoping
+- Trail visibility should now be **visible but subtle**
 
-**Real-time Modulation:**
-- Drag X → stereo pan (`dx * mood.density`)
-- Drag Y → pitch shift (`1 + dy * mood.chaos`)
-- 100ms smoothing via `setTargetAtTime`
+### Audio System Status
+- 3-layer architecture (drone/melodic/rhythmic) ✅ WORKING
+- Real-time modulation via mouse drag ✅ WORKING
+- createVoices race condition still exists (150ms timeout without cancellation)
 
-**Known Issues:**
-1. **createVoices race condition** - 150ms timeout not cancelled on rapid mood changes
-2. **No voice re-creation cancellation** - multiple voices can layer on rapid slider changes
+### Particle System Status
+- Flow field via simplex-noise ✅ WORKING
+- Frequency-band spawning ✅ WORKING
+- **Trail rendering - FIXED** ✅ (was broken, now committed)
+- Motion blur - NOT implemented
+- Frequency color shifting - basic band hues only
 
-### Particle System Analysis
-
-**Flow Field (NEW - working):**
-- Uses `simplex-noise` library for organic movement
-- Scale: 0.003, TimeScale: 0.0001
-- Audio energy modulates flow influence (0.3-1.0 range)
-- Velocity blend: 0.92 (strong inertia)
-
-**Frequency-Band Behavior (STABLE):**
-- Bass: Bottom 30%, rise upward, warm hues (5-45°), bassEnergy boost
-- Mid: Middle 30%, horizontal drift, greens (60-120°), sine/cosine oscillation
-- Treble: Top 30%, fall downward, cool blues (200-280°), 1.5x mouse reactivity
-
-**Trail System (BROKEN):**
-```javascript
-// Current alpha calculation:
-trailAlpha = (h / p.history.length) * 0.4 * p.life
-// Problem: With lighter composite on dark bg, max alpha ~0.1 is nearly invisible
-```
-- History length: 10 positions
-- Uses `globalCompositeOperation = 'lighter'`
-- **Needs:** Higher alpha multiplier OR different blend mode
-
-### Visual Gaps (Confirmed)
-
+### Visual Status
 | Feature | Status | Notes |
 |---------|--------|-------|
-| Particle trails | Buggy | Code exists, alpha too low |
-| Motion blur | Missing | No post-processing |
-| Freq color shifting | Basic | Band hues work, not full spectrum |
-| Preset save/load | Missing | No localStorage |
-| Visual shaders | Missing | Canvas 2D only |
+| Flow field | ✅ Working | simplex-noise organic movement |
+| Particle trails | ✅ Fixed | Exponential decay committed |
+| Motion blur | ❌ Not implemented | No post-processing |
+| Freq color shift | ⚠️ Basic | Band hues (5-45°, 60-120°, 200-280°) |
+| Preset save/load | ❌ Not implemented | No localStorage |
+| Visual shaders | ❌ Canvas 2D only | No WebGL |
 
-### Keyboard Shortcuts (Confirmed Working)
+### Keyboard Shortcuts ✅
 - `Space` - Play/pause
 - `1/2/3` - Toggle drone/melodic/rhythmic layers
+
+### Outstanding Issues
+1. **createVoices race condition** - 150ms timeout not cancelled on rapid mood changes
+2. Motion blur - not implemented (could use trail fix as alternative)
+3. Frequency-based color shifting - limited to band hues
 
 ---
 

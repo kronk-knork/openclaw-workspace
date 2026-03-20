@@ -1,50 +1,54 @@
 # Sonya Implementation
 
 ## Current Implementation
-**Date:** 2026-03-19
-**Plan reference:** Flow Field Particle Movement (#17)
+**Date:** 2026-03-20
+**Plan reference:** Trail Alpha Exponential Decay (#89)
 
 ---
 
-## Feature Being Implemented: Flow Field Particle Movement
+## Feature Being Implemented: Trail Alpha Exponential Decay
 
 ### Progress
 
-- [x] Step 1: Add simplex-noise dependency
-- [x] Step 2: Create flow field noise generator with time evolution
-- [x] Step 3: Update particle movement logic to use flow field
-- [x] Step 4: Connect audio energy to flow influence modulation
+- [x] Step 1: Identify current trail implementation
+- [x] Step 2: Implement exponential alpha decay
+- [x] Step 3: Use globalAlpha for proper transparency
+- [x] Step 4: Increase trail history length
 - [x] Step 5: Build succeeds
 - [x] Step 6: Committed changes
 
 ### Implementation Details
 
-**Flow Field System:**
-- Uses `simplex-noise` package for 2D noise generation
-- Grid scale: 0.003 (larger = bigger flowing structures)
-- Time scale: 0.0001 (slow evolution, patterns change over seconds)
-- Noise output mapped to 360° flow angle
+**Changes Made:**
 
-**Particle Movement Changes:**
-- Random walk replaced with flow field following
-- Inertia factor: 0.92 (particles blend velocity with flow force)
-- Chaos parameter reduced to 0.15 (small perturbations on top of flow)
-- Flow force magnitude: 0.15 * audioInfluence
+1. **Exponential Alpha Decay Formula:**
+   - `alpha = baseAlpha * Math.pow(decayRate, age)`
+   - `baseAlpha = 0.2` (was relying on composite mode)
+   - `decayRate = 0.85` (each frame older = 85% of previous alpha)
 
-**Audio-Flow Connection:**
-- `audioInfluence = 0.3 + avgAudioEnergy * 0.7`
-- High audio energy → particles follow flow more closely
-- Low audio energy → more random drift remains
-- Creates direct connection between sound and particle behavior
+2. **Age Calculation:**
+   - `age = p.history.length - h - 1`
+   - Newest points (high h) have age 0 → full alpha
+   - Oldest points have higher age → exponential fade
+
+3. **globalAlpha Instead of Composite-Only:**
+   - Set `ctx.globalAlpha = alpha` before drawing each trail segment
+   - This ensures visibility even without relying on 'lighter' composite
+   - Reset to 1 after trail drawing
+
+4. **Trail Length:**
+   - `maxHistoryLength` increased from 10 to 25
+   - With 0.85 decay, trail visible for ~20+ frames
 
 ### Files Modified
-- `src/App.tsx` - Added simplex-noise import, flowFieldRef, flow field logic
+- `src/App.tsx` - Trail rendering logic
 
 ### Notes:
-- Flow field creates smooth, organic particle paths
-- Trails now show curved flow patterns instead of random scribbles
-- Build: 159KB JS (was 158KB), 13KB CSS
-- Commit: `f6f11b4`
+- Trails now fade smoothly from bright to transparent
+- No more invisible trails from low alpha composite issues
+- Decay constant (0.85) can be tuned for faster/slower fade
+- Build: 159KB JS, 13KB CSS
+- Commit: `8086e0f`
 
 ---
 
@@ -57,15 +61,15 @@
 
 ## Issues Encountered
 
-- None
+- None - straightforward fix
 
 ---
 
 ## Commits
 
-- `f6f11b4` - Flow Field Particle Movement
+- `8086e0f` - Fix trail alpha with exponential decay
 
 ---
 
 ## Time spent:
-  15 minutes
+  10 minutes
